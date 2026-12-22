@@ -11,7 +11,7 @@
 #   下重建了一份 format。这两个环境变量必须在编译前设置，否则报
 #   "Mismatched LaTeX support files detected"。
 #
-#   如果 main.pdf 被阅读器占用（xdvipdfmx: Unable to open "main.pdf"），
+#   如果 main.pdf 被阅读器占用，
 #   用 -JobName 换一个输出名，或关闭阅读器后重试。
 
 param(

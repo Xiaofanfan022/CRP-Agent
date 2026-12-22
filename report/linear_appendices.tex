@@ -1,0 +1,204 @@
+\section*{附录 A\quad 独立集、度数与匹配的计数关系}
+下文的轮次均指本次线性实验。除附录 E 外，各式先将拟合系数整理为简单分数，再对整理后的不等式给出严格证明。记 $M$ 为大小为 $\nu$ 的最大匹配，$S$ 为大小为 $\alpha$ 的最大独立集，$\tau=n-\alpha$ 为最小顶点覆盖数。最后一个等式可由以下事实推出。一个顶点集是顶点覆盖，当且仅当其补集是独立集。
+
+\subsection*{A.1\quad 独立集与匹配端点}
+\textbf{第 54、128 轮。} 一个团与 $S$ 最多有一个公共顶点，故 $\alpha+\omega\leq n+1$。将 $S$ 着为同一色，其余顶点各用一种新色，得 $\alpha+\chi\leq n+1$。
+
+\textbf{第 238、466 轮。} 任意顶点覆盖必须与 $M$ 的每条边相交，故至少含 $\nu$ 个顶点。反过来，$M$ 的全部端点构成顶点覆盖，否则两个未匹配顶点之间的边可以加入 $M$。于是
+\[
+             \nu\leq n-\alpha\leq 2\nu .
+\]
+
+\textbf{第 62、84、148 轮。} 在最大团内选择两两不相交的边可得 $\nu\geq\lfloor\omega/2\rfloor\geq(\omega-1)/2$。若存在未匹配顶点，其邻点均为匹配端点，故 $\delta\leq2\nu$。若 $M$ 为完美匹配，$\delta\leq n-1<2\nu$。又因未匹配顶点集独立，将其染为同一颜色，其余端点各用一种新色，得 $\chi\leq2\nu+1$。
+
+\subsection*{A.2\quad 最大度顶点附近的边}
+\textbf{第 72、1\,740 轮。} 取度数为 $\Delta$ 的顶点 $v$。与 $v$ 关联的边中至多一条属于 $M$，两组边的并集给出 $m\geq\Delta+\nu-1$。还可进一步得到
+\[
+                 m\geq\Delta+\delta+\nu-2 .
+\]
+若 $v$ 被 $M$ 匹配，设与之匹配的顶点为 $u$。与 $v$ 或 $u$ 关联的不同边至少有 $\Delta+\delta-1$ 条，匹配的其余 $\nu-1$ 条边均未计入。若 $v$ 未匹配且有邻点 $u$，则 $u$ 必已匹配。把 $u$ 所在的匹配边换成 $uv$，匹配大小不变，归入前一情形。若 $\Delta=0$，结论显然。
+
+\textbf{第 216、106 轮。} 若图中存在边，统计与该边至少一个端点关联的边数，得 $m\geq2\delta-1$。无边时该式也成立。再考虑 $v$ 的邻域所诱导的子图。它有 $\Delta$ 个顶点，独立数至多为 $\alpha$，所以至少需要 $\Delta-\alpha$ 个顶点覆盖其所有边。从每条边中选取一个端点，所得顶点集构成顶点覆盖，故该子图至少有 $\Delta-\alpha$ 条边。加上与 $v$ 关联的边，得到 $m\geq2\Delta-\alpha$。\hfill$\square$
+\newpage
+\section*{附录 B\quad 由临界子图统一推导十四条边数关系}
+记 $k=\chi(G)$。在所有色数为 $k$ 的诱导子图中取顶点最少者 $H$，记 $h=|V(H)|$。若 $H$ 中某顶点的度数至多为 $k-2$，删去它后可以用至多 $k-1$ 色着色，再为被删顶点选一种未被邻点使用的颜色，矛盾。因此 $h\geq k$，且
+\[
+ 2m(H)\geq (k-1)h,\qquad \nu(H)\leq h/2,\qquad \tau(H)\leq h-1 .
+\]
+添加孤立点不改变 $m,\nu,\tau$。每添加一条边，匹配数和最小顶点覆盖数各至多增加一。故 $m,m-\nu,m-\tau$ 在从子图扩充至原图时均不下降。
+
+\subsection*{B.1\quad 三组基本估计}
+\textbf{第 20、210、256 轮。} 对上述 $k$ 和任意整数 $r$，有
+\[
+ m\geq \binom{k}{2}\geq rk-\frac{r(r+1)}2 ,
+\]
+因为后一个差值是 $(k-r)(k-r-1)/2$。取 $r=3,5$，得到 $m\geq3\chi-6$、$m\geq5\chi-15$。又 $\chi\geq\omega$，故 $m\geq3\omega-6$。
+
+\textbf{第 157、415、279 轮。} 当 $k\geq2$ 时，
+\[
+ m-\nu\geq\left\lceil k(k-2)/2\right\rceil\geq\max\{2k-4,\,4k-12\}.
+\]
+两个差值在取整前分别为 $((k-3)^2-1)/2$ 和 $((k-5)^2-1)/2$，均至少为 $-1/2$。右端为整数，故取整后成立。$k=1$ 时直接成立。再得 $m-\nu\geq2\omega-4$。
+
+\textbf{第 1\,415、1\,652 轮。} 对 $k\geq3$，有 $m-\tau\geq(k-3)h/2+1\geq(k-3)k/2+1\geq2k-5$，最后一步的差为 $(k-3)(k-4)/2$。对 $k\leq2$，使用 $m\geq\tau$。故 $m\geq n-\alpha+2\chi-5\geq n-\alpha+2\omega-5$。
+
+\subsection*{B.2\quad 从删点后的图返回原图}
+删去一个最大度顶点得到 $F$。有 $m(F)=m-\Delta$、$\chi(F)\geq k-1$、$\nu(F)\geq\nu-1$。将基本估计用于 $F$。无顶点图的情形可直接代入下列各式。
+
+\textbf{第 272、290、528 轮。} 第一组估计中取 $r=2,4$，得
+$m-\Delta\geq2\chi-5\geq2\omega-5$ 以及 $m-\Delta\geq4\chi-14$。
+
+\textbf{第 846、1\,646、772 轮。} 第二组估计给出
+\[
+ m-\Delta-\nu\geq\max\{2\chi-7,\,4\chi-17\}\geq2\omega-7 .
+\]
+这三式包含同一删点操作带来的匹配数修正。\hfill$\square$
+\newpage
+\section*{附录 C\quad 独立数与边数、匹配数的关系}
+\subsection*{C.1\quad 第 324 轮}
+将顶点均匀随机排序，选出在各自闭邻域中排第一的顶点。相邻顶点不可能同时被选，故由所选顶点数的期望得
+\[
+ \alpha\geq\sum_{v\in V}\frac{1}{d(v)+1}.
+\]
+对任意非负整数 $d$，有 $1/(d+1)\geq(4-d)/6$，因为 $(d-1)(d-2)\geq0$。逐点求和并用 $\sum_v d(v)=2m$，得到 $3\alpha\geq2n-m$。
+
+\subsection*{C.2\quad 第 1\,186、463 轮}
+证明 $m+4\alpha\geq2n+\nu$。对顶点数归纳，无顶点图满足该式。若最小度至少为三，则 $4/(d+1)\geq(5-d)/2$，因为 $(d-1)(d-3)\geq0$。由前述期望估计，
+\[
+ 4\alpha\geq (5n-2m)/2\geq 2n+\nu-m .
+\]
+
+若最小度至多为二，选最小度顶点 $v$，删去含它及所有邻点的闭邻域 $X$，记余图为 $F$。设 $s=|X|$、$q=m-m(F)$、$r=\nu-\nu(F)$。余图的任意独立集均可加入 $v$，故 $\alpha\geq\alpha(F)+1$。由归纳假设，只需证明 $q+4\geq2s+r$。匹配数的减少至多为原最大匹配中与 $X$ 相交的边数。
+
+\textbf{度数为零或一。} 若 $v$ 孤立，则 $s=1$、$q=r=0$。若 $d(v)=1$，则 $s=2$。当 $q=1$ 时该分量为单边，$r=1$。当 $q\geq2$ 时，$r\leq2$。两种情形均符合要求。
+
+\textbf{度数为二。} 此时 $s=3$，记两个邻点为 $u,w$。若二者不相邻，因最小度为二，除 $vu,vw$ 外至少还有两条边，故 $q\geq4$。若二者相邻，则 $X$ 诱导三角形，除非该三角形自成分量，否则同样有 $q\geq4$。
+
+只要 $q\geq4$，都有 $r\leq2$。这是因为每条与 $X$ 相交的边都含有 $u,w$ 中至少一个端点，而匹配边不能共享端点。若三角形自成分量，则 $q=3$、$r=1$。因此所有情形均有 $q+4\geq2s+r$，归纳完成。
+
+最后由 $2\nu\leq n$ 得 $m+4\alpha\geq2n+\nu\geq5\nu$，即第 463 轮关系。\hfill$\square$
+\newpage
+
+\section*{附录 D\quad 色数与谱半径}
+\subsection*{D.1\quad 第 52 轮的色数上界}
+此式见文献[1]中定理 3.3 之前的说明。下文给出基于单点颜色类计数的证明。
+
+\textbf{命题}\quad 对任意至少含一个顶点的有限简单无向图 $G$，有
+\[
+                 2\chi(G)\leq n(G)-\alpha(G)+\omega(G)+1.
+\]
+
+\textbf{证明}\quad 记 $k=\chi(G)$，取大小为 $\alpha$ 的最大独立集 $S$。由于 $S$ 中的顶点可共用一种新颜色，从 $G-S$ 的任一合法着色均可得到 $G$ 的合法着色。另一方面，原图的着色可限制到子图上。故 $k-1\leq r=\chi(G-S)\leq k$，约定无顶点图的色数为零。
+
+取 $G-S$ 的一种最优着色，设恰有 $s$ 个颜色类只含一个顶点。这些单点颜色类的顶点两两相邻。否则，可以将两个不相邻的单点颜色类合并，得到使用更少颜色的合法着色。于是这些顶点构成一个团，故 $s\leq\omega$。其余 $r-s$ 个颜色类均至少含两个顶点，因此
+\[
+                 n-\alpha\ \geq\ s+2(r-s)=2r-s .
+\]
+
+若 $r=k$，则 $n-\alpha\geq 2k-\omega$，命题成立。若 $r=k-1$，则进一步有 $s\leq\omega-1$。事实上，假设 $s=\omega$，上述单点颜色类即构成最大团。对每个 $x\in S$，该团中必有一个顶点与 $x$ 不相邻，否则可以得到更大的团。将 $x$ 着为这个顶点的颜色。该颜色原先仅由一个顶点使用，且 $S$ 内无边，因此可将 $S$ 的所有顶点依次着色而不引入新颜色。这与 $\chi(G)=k$ 矛盾。于是
+\[
+                  n-\alpha\geq 2(k-1)-(\omega-1)=2k-\omega-1.
+\]
+移项即得结论。\hfill $\square$
+
+\subsection*{D.2\quad 第 115 轮的谱半径下界}
+该关系为 Wilf 上界[2]的等价写法。取附录 B 的临界子图 $H$，在 $H$ 的顶点上令向量的各坐标为 $1/\sqrt{h}$，其余顶点上为零。由邻接矩阵的瑞利商及 $H$ 的最小度下界，
+\[
+ \rho(G)\geq 2m(H)/h\geq\chi(G)-1 .
+\]
+因此 $\chi(G)\leq1+\rho(G)$。\hfill$\square$
+\newpage
+\subsection*{D.3\quad 第 16 轮的谱半径上界}
+要证 $\rho\leq m/5+2$。记 $k=\chi(G)$。取邻接矩阵对应 $\rho$ 的非负单位特征向量 $x$。其存在性也可由瑞利商看出，对实向量逐项取绝对值不会减小邻接矩阵的瑞利商。取最优着色 $C_1,\ldots,C_k$，令 $s_i=\sum_{v\in C_i}x_v^2$，则 $\sum_i s_i=1$。
+
+每条边的两端颜色不同。按无序边求和，由柯西不等式，
+\begin{align*}
+ \rho^2 &= \left(2\sum_{uv\in E}x_ux_v\right)^2
+       \leq4m\sum_{uv\in E}x_u^2x_v^2\\
+       &\leq4m\sum_{i<j}s_i s_j
+       = 2m\left(1-\sum_i s_i^2\right)
+       \leq 2m(1-1/k).
+\end{align*}
+
+若 $k\leq5$，上式给出 $\rho^2\leq8m/5$，而
+\[
+             (m/5+2)^2-8m/5=(m/5-2)^2\geq0 .
+\]
+若 $k\geq6$，由附录 B 的 $2m/k\geq k-1\geq5$ 得 $\rho^2\leq2m-5$，而
+\[
+             (m/5+2)^2-(2m-5)=(m/5-3)^2\geq0 .
+\]
+两种情形均得所需上界。$K_5$ 和 $K_6$ 的谱半径分别为 4 和 5，边数分别为 10 和 15，两者均取等。\hfill$\square$
+
+\subsection*{D.4\quad 利用不同颜色类之间的缺边改进估计}
+记 $M$ 为颜色不同且不相邻的无序顶点对集合，$t_v=x_v^2$。当 $m>0$ 时，将 D.3 中未计入边集的跨类点对单独列出，可将 D.3 中的估计细化为
+\[
+ \frac{\rho^2}{2m}
+ \leq 1-\frac1k-\sum_i(s_i-1/k)^2
+             -2\sum_{\{u,v\}\in M}t_ut_v .
+\]
+这是因为 $\sum_i s_i^2=1/k+\sum_i(s_i-1/k)^2$，且每个未连边的跨类点对均须从 $\sum_{i<j}s_i s_j$ 中扣除一次。附录 E 将利用这个更细的估计，对可能的反例阶数给出上限。
+\newpage
+\section*{附录 E\quad 第 411 轮显示式的计算机辅助证明}
+仅讨论显示式 $L=ak+bm+c$，其中 $k=\chi$，取 $a=0.21428206$、$b=0.15799927$、$c=1.4611626$ 为精确有理数。以下证明 $\rho\leq L$，不将结论外推至未舍入系数。
+
+\textbf{限制色数和边数。} 由附录 D.3，令 $p=1-1/k$，则 $\rho\leq\sqrt{2mp}$。配方得 $\sqrt{2mp}-bm\leq p/(2b)$。差值 $p/(2b)-ak-c$ 在 $k=1,2,5$ 时为负，且当 $k\geq5$ 时该差值从 $k$ 到 $k+1$ 的增量 $1/(2bk(k+1))-a<0$。故只需考虑 $k=3,4$。二次式 $L^2-2mp$ 在 $m\geq19$ 时递增。逐一检验 $1\leq m\leq20$。当 $m=20$ 时，两种色数均满足所需上界。下表列出剩余情形，其中 $S=p-L^2/(2m)$。无边图显然满足原式。
+\begin{center}
+\small
+\begin{tabular}{@{}clcl@{}}
+\toprule
+$k$ & $m$ & $S$ 的范围 & $L$ 的下界\\
+\midrule
+3 & 13、14 & $0<S<0.002$ & $L>4$\\
+4 & 11 至 18 & $0<S<0.018$ & $L>4$\\
+4 & 19 & $0<S<0.006$ & $L>4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{限制顶点权重。} 若有反例，取顶点数最少者。记 $\lambda=\rho>L$，沿用附录 D 中的 $x$ 和 $s_i$，令 $t_v=x_v^2$。由 $\lambda t_v=\sum_{u\sim v}x_ux_v\leq\lambda/2$，得 $t_v\leq1/2$。删除度数为 $d$ 的顶点 $v$，对余下向量使用瑞利商。由最小性及删点不增加色数，
+\[
+ \lambda\frac{1-2t_v}{1-t_v}\leq\rho(G-v)\leq L-bd<\lambda-bd,
+ \qquad t_v>\frac{bd}{\lambda+bd}.
+\]
+孤立点的权重为零，故不存在孤立点。若 $d=1$，唯一邻点的权重为 $\lambda^2 t_v>b\lambda^2/(\lambda+b)>1/2$，矛盾。故 $d\geq2$。又 $\lambda\leq\sqrt{28.5}<5.34$，因此 $t_v>2b/(5.34+2b)>0.055$。
+
+\textbf{排除九阶及以上的图。} 记 $M$ 为不同颜色类间未连边的无序顶点对集合。由附录 D.4，利用 $\lambda>L$ 可得
+\[
+ \sum_i(s_i-1/k)^2+2\sum_{\{u,v\}\in M}t_ut_v<S .
+\]
+若 $n\geq9$，选取覆盖全部颜色的九个顶点。三色时，跨类顶点对至少为 15 对（分配为 $7,1,1$ 时最少），故至少缺一条边。四色时，每类至多六个顶点，否则 $(s_i-1/4)^2>(7\cdot0.055-1/4)^2>0.018$。跨类顶点对至少为 21 对（分配为 $6,1,1,1$ 时最少）。若 $m\leq18$ 则至少缺三条边，若 $m=19$ 则至少缺两条。每个跨类非邻接点对的贡献均超过 $2(0.055)^2=0.00605$，因此上述情形均与表中上界矛盾。
+
+\textbf{有限核验。} 对 1 至 8 阶非同构图中满足上表条件的 7\,270 张图，将 $LI-A(G)$ 乘以 $L$ 的正分母，用整数消元逐一核验所有顺序主子式为正，故矩阵正定，排除剩余情形。此步依赖小图枚举的完备性与色数计算的正确性。核验程序见 \name{report/check\_afternoon.py}。\hfill$\square$
+\newpage
+\section*{复核材料与参考文献}
+\subsection*{实验记录的复核}
+线性实验的公开数据位于 \name{report/evidence/}。原事件按轮次保留决策、动作来源、程序判定、拟合结果及反例边表。公开副本略去本地记录时间。使用原始精度复核时，应读取系数字典，显示字符串只用于辨识公式。附录 E 仅证明第 411 轮的显示式。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+文件 & 用途\\
+\midrule
+\name{linear1906.json.gz} & 运行配置与 1\,906 条有序事件，含各批次被筛除的形式。\\
+\name{linear\_progress.csv} & 逐轮累计的拟合数、调用数、送检数与留出前的待复核数。\\
+\name{linear\_stats.json} & 形式分类、动作来源、修正效果和反例复用统计。\\
+\name{linear\_candidates.md} & 91 条候选的轮次、显示式、取等次数与附录对应关系。\\
+\name{linear\_witnesses.json} & 28 条被推翻候选的首个补充反例、边表及两端数值。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+在安装依赖后，从项目根目录执行 \name{python report/linear\_review.py}，可重建以上统计和补充检验。附加 \name{-{}-replay} 可固定历史决策，重新运行线性规划、构造检验、状态转换与留出复核。程序不会向模型发送请求。本次重放中，1\,906 轮的拟合与检验结果均与日志一致。此步骤不评价模型重复采样的稳定性。
+
+\subsection*{文献与方法来源}
+\noindent [1] Rabern, L. \textit{Coloring and the Lonely Graph}. 2007, p.~4，定理 3.3 前的说明列出了第 52 轮对应的上界。\href{https://arxiv.org/pdf/0707.1069\#page=4}{arXiv:0707.1069}。
+
+\noindent [2] Wilf, H. S. The eigenvalues of a graph and its chromatic number. \textit{Journal of the London Mathematical Society}, 1967, 42, 330--332. \href{https://doi.org/10.1112/jlms/s1-42.1.330}{doi:10.1112/jlms/s1-42.1.330}.
+
+\noindent [3] Yao, S. et al. ReAct: Synergizing Reasoning and Acting in Language Models. \textit{ICLR}, 2023. \href{https://arxiv.org/abs/2210.03629}{arXiv:2210.03629}.
+
+\noindent [4] Shinn, N. et al. Reflexion: Language Agents with Verbal Reinforcement Learning. \textit{NeurIPS}, 2023. \href{https://arxiv.org/abs/2303.11366}{arXiv:2303.11366}.
+
+图 1 参考文献[3]图 1 的动作与观测顺序及文献[4]图 2 的反馈路径，按本项目实际执行图绘制。跨轮反馈由程序实测结果和事件摘要组成。

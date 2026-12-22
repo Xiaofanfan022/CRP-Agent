@@ -1,0 +1,64 @@
+{
+  "by_source": {
+    "model": {
+      "rounds": 873,
+      "forms": 597,
+      "tested": 60,
+      "pending": 12,
+      "survived": 12
+    },
+    "rule": {
+      "rounds": 1033,
+      "forms": 9771,
+      "tested": 396,
+      "pending": 83,
+      "survived": 79
+    }
+  },
+  "forms": {
+    "dominated": 72,
+    "refuted": 361,
+    "degenerate": 3869,
+    "equivalent": 5971,
+    "survived": 91,
+    "holdout_failed": 4
+  },
+  "repair_cases": {
+    "refuted_cleared": 5,
+    "equivalent_failed": 20,
+    "refuted_failed": 11,
+    "survived_cleared": 2,
+    "equivalent_cleared": 7
+  },
+  "bank_reuse": {
+    "2": 88,
+    "3": 67,
+    "6": 74,
+    "9": 2,
+    "45": 14,
+    "49": 2,
+    "85": 6,
+    "40": 7,
+    "38": 32,
+    "404": 2,
+    "421": 3,
+    "190": 4,
+    "333": 4,
+    "355": 10,
+    "253": 3,
+    "135": 1,
+    "532": 1,
+    "177": 3,
+    "490": 1,
+    "407": 5,
+    "265": 2,
+    "838": 1
+  },
+  "cross_target": 253,
+  "integer_checks": {
+    "spectral": 40,
+    "checked": 44,
+    "no_simple_fraction": 7
+  },
+  "tokens": 1739266
+}

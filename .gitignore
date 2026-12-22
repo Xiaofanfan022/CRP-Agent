@@ -1,72 +1,48 @@
-# ---- 密钥（最高优先级，绝不可提交）----
+# Private configuration and model runs
 .env
 .env.*
 !.env.example
 *.key
+*.pem
+*.sqlite*
+*.db
+*.jsonl
 secrets.json
-
-# ---- Python ----
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-env/
-.pytest_cache/
-.ipynb_checkpoints/
-
-# ---- 运行产物 ----
 runs/
 logs/
 cache/
-*.jsonl
-!docs/**/*.jsonl
+*.log
 
-# ---- 工具/系统 ----
-.dsh-acl-recovery/
-.DS_Store
-Thumbs.db
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local notes, tools and generated files
+work/
+tmp/
+output/
+.deps/
+.dsh/
+.pyshim/
+.obsidian/
 .vscode/
 .idea/
-
-# ---- LaTeX 中间文件 ----
-report/*.aux
-report/*.log
-report/*.out
-report/*.toc
-report/*.fls
-report/*.fdb_latexmk
-report/*.synctex.gz
-report/sections/*.aux
+ppt-master/
+projects/
+.DS_Store
+Thumbs.db
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
 report/texmf/
 report/.texmf-var/
 report/main_v*.pdf
-report/t[0-9].pdf
-
-# ---- 临时工作目录 ----
-.tmp_wheels/
-.tmp_libs/
-.tmp_render/
-.tmp_pdftext/
-.tmp_*.py
-.tmp_*.png
-.tmp_*.log
-
-# ---- 渲染预览（office 技能生成的临时目录）----
-.dsh-office-*/
-
-# ---- ppt-master 依赖与工作产物 ----
-.deps/
-projects/
-.pptx-build-*/
-.tmp_piptmp/
-
-# ---- Office 打开文件时生成的锁文件 ----
-~$*
-
-# ---- 用户的 LaTeX 练习草稿（GBK 编码，不入库）----
-LatexTest/
-
-# ---- ppt-master ���βֿ��� skill Ŀ¼���ӣ�������װ������⣩----
-ppt-master/
-.dsh/
+report/inequality.pdf

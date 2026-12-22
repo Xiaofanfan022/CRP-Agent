@@ -1,91 +1,73 @@
-# 用智能体自动猜想图的不变量不等式
+![CRP-Agent — Discovering inequalities between graph invariants](assets/cover.png)
 
-课程「人工智能与数学」的作业。核心工作不是解决某个具体的数学猜想，而是
-**开发一个智能体，让它自己提出图论中的不等式猜想，并检验这些猜想**，然后
-把智能体的运行与迭代过程完整记录下来。
+**English** · [简体中文](README.zh-CN.md)　|　[Course report · 中文 PDF](report/main.pdf) · [Candidate index](report/evidence/linear_candidates.md) · [Reproduction guide](report/README.md)
 
-## 这个仓库里有什么
+# CRP-Agent
 
-| 目录 | 内容 |
-|---|---|
-| [`crp_agent/`](crp_agent/) | 智能体与全部实验代码（Python） |
-| [`report/`](report/) | 课程报告（LaTeX 源码与编译好的 PDF） |
-| [`presentation/`](presentation/) | 中期汇报 PPT 与讲稿 |
-| [`docs/`](docs/) | 选题论证、Git 配置指引等工作文档 |
-| `FirstAgentTest.py` | 最早用来理解 ReAct 循环的最小示例，保留作对照 |
+Can a mathematical agent learn from a graph that breaks its conjecture? CRP-Agent searches for linear bounds between nine graph invariants. A language model chooses variables and signs, a linear program fits coefficients, and graph algorithms look for counterexamples. Each decision and its outcome are recorded so the search can be replayed offline.
 
-**直接看结果**：[`report/main.pdf`](report/main.pdf) 是完整报告，
-[`presentation/midterm.pptx`](presentation/midterm.pptx) 是 5 分钟汇报。
+## A repair in two rounds
 
-## 研究的问题
+In round 2, the agent proposed bounding the number of edges $m$ using the independence number $\alpha$ and matching number $\nu$. The fitted inequality held on all 13,598 discovery graphs.
 
-图的不变量之间存在大量不等式，例如
+$$m \leq -2\alpha + 3\nu + 19$$
 
-$$\chi(G) + \alpha(G) \le n + 1$$
+On the star $K_{1,8}$, the right-hand side is 6, but the graph has 8 edges. The agent added the number of vertices $n$ in round 3. The revised bound passed the star and failed on $K_{2,8}$.
 
-（色数加独立数不超过顶点数加一）。这类不等式陈述简单、验证便宜，但**发现
-不显然**——上面这条只需一行证明，可它并不是一眼能看出来的。
+| Test graph | Edges | Round 2 upper bound | Round 3 upper bound |
+| --- | ---: | ---: | ---: |
+| $K_{1,8}$ | 8 | 6 | 10.86 |
+| $K_{2,8}$ | 16 | 9 | 15.71 |
 
-Reed 在 1998 年提出 $\chi \le \lceil (\omega + \Delta + 1)/2 \rceil$，至今
-未解决；它的两个端点分别退化为 Brooks 定理与平凡界。这说明"陈述初等"与
-"证明困难"可以同时成立。
+This is why the verifier tests both stored counterexamples and fresh graphs after a repair. [Figure 3 in the report](report/main.pdf#page=15) gives the exact values.
 
-**真正的困难不是想不出，而是想得太多。** 九个不变量两两组合就能产生几千条
-候选形式，人工无法逐条核对；而小规模数据上成立的候选，未必能推广。
+## How the agent works
 
-## 智能体怎么工作
+![Dataset construction, LangGraph nodes and feedback paths](report/figures/crp_architecture.png)
 
-四步闭环，**数值计算全部交给程序，模型只做四件判断**：
+1. **Propose.** The [planner](crp_agent/agent_v2/planner.py) receives recent observations and a [summary of past evidence](crp_agent/agent_v2/memory.py). After a refutation it may revise the bound while keeping the same target and direction.
+2. **Fit.** The [solver](crp_agent/core/forms.py) minimizes average slack. Duplicate forms, equivalent formulas and bounds dominated on the discovery set skip testing.
+3. **Check.** [Graph tools](crp_agent/core/invariants.py) evaluate the formula against stored witnesses, constructed graphs and a validation sample.
+4. **Review.** The [LangGraph workflow](crp_agent/agent_v2/inequalities.py) records the decision and updates memory. After two rounds without a testable formula, the [exploration policy](crp_agent/agent_v2/exploration.py) searches underexplored forms in batches.
+5. **Finalize.** At the end of the run, the verifier checks pending formulas on 3,933 held-out graphs of order 12.
 
-```
-提出候选  →  求解系数  →  搜索反例  →  统计筛选
-   ↑                                      │
-   └──────── 失败教训回传提示词 ←──────────┘
-```
+## Linear experiment
 
-1. **提出候选**（模型）：决定用哪些不变量、什么符号、哪个方向。
-2. **求解系数**（程序）：线性规划在数据上定系数，模型不给数值。
-3. **搜索反例**（模型选策略，程序执行）：随机图 / 结构化族 / 局部修改。
-4. **统计筛选**（程序）：置换检验给 p 值，BH 控制错误发现率。
+The recorded run used DeepSeek-V4.1-Flash for 873 decisions and local rules for 1,033 batches. The agent covered **10,368 signed forms in 1,906 rounds**. Of 456 formulas tested, 361 were refuted during exploration. Stored witnesses accounted for 332 of these refutations. Four more formulas failed at the final holdout stage.
 
-模型负责的四件事：提出形式、解释失败、选择搜索策略、判断是否已知。
-**不让模型做的**：给系数、算不变量、判定成立与否。
+| Follow-up on the 91 surviving candidates | Count |
+| --- | ---: |
+| Refuted by additional tests on 20,196 structured graphs | 28 |
+| Exact statements derived from the candidates and proved after the run | 32 |
+| Unresolved in this project | 31 |
 
-## 主要结果
+The proofs in the appendices were developed after the search. Some statements imply others or recover known bounds. **No claim of mathematical novelty is made.** These counts exclude the optional quadratic mode.
 
-数据：**27810 张图**（$n \le 8$ 完全枚举 13598 张，$n = 9..12$ 采样 14212 张），
-九个不变量全部精确计算，四项已知结论零违反。
+[Recorded decisions](report/evidence/linear1906.json.gz) · [Round-by-round counts](report/evidence/linear_progress.csv) · [Counterexamples](report/evidence/linear_witnesses.json) · [Statistics](report/evidence/linear_stats.json)
 
-- 智能体五轮共提出 40 条形式，推翻 5 条，保留 3 条，均在测试集上成立。
-- 穷举上界：完整形式空间 2304 条中，通过全部关卡的只有 34 条。智能体保留的
-  三条在其中排名第 1、7、12。
-- **消融实验的结论随检查器改进而翻转**：第一次随机组全面胜出，补上恒真式
-  识别后模型组反超。因此报告不作"模型优于随机"的声称。
-- 注入难例显示反例搜索在只有 1–4 张反例的命题上检出率仅 0.02–0.34，且
-  **加大预算无效**——瓶颈在搜索分布的支撑集，不在算力。
+## Run offline
 
-## 快速开始
+Use Python 3.12 in a fresh virtual environment. From the repository root, run the following commands. No API key is required.
 
-```powershell
-# 前几步完全离线，不需要 API Key
-python -m crp_agent.build_dataset        # 构造数据集（约 1 分钟）
-python -m crp_agent.validate_dataset     # 用已知结论校验
-python -m crp_agent.viz.stage1_plots     # 阶段一图表
-python -m crp_agent.run_baseline         # 阶段二基线（不调用模型）
+~~~sh
+python -m pip install -r crp_agent/agent_v2/requirements.txt
+python crp2.py demo first_demo --steps 6
+python crp2.py verify first_demo
+~~~
 
-# 以下需要 API Key，见 .env.example
-python -m crp_agent.agent --rounds 5     # 智能体主循环
-python -m crp_agent.ablation             # 消融实验
-```
+The demo uses scripted actions. Open `crp_agent/runs/v2/first_demo/summary.md` to inspect the six rounds. Choose a new run name for each demo.
 
-完整步骤见 [`crp_agent/README.md`](crp_agent/README.md)。
+| Command | What it checks |
+| --- | --- |
+| `python crp2.py test` | Unit and integration tests |
+| `python report/linear_review.py` | Rebuilds the statistics, tests additional graph families and checks the finite computation in Appendix E |
+| `python report/linear_review.py --replay` | Also reruns all 1,906 rounds using recorded decisions. This is the slowest check. |
+| `python report/replay.py --check-data` | Recomputes nine invariants for 27,810 graphs and replays earlier development runs |
 
-## 配置
+For a new model-backed run, see [configuration, budgets and recovery](crp_agent/agent_v2/README.md). Live requests can incur charges. Keep credentials and run databases local.
 
-复制 `.env.example` 为 `.env` 并填入兼容 OpenAI 接口的服务信息。
-`.env` 已被 `.gitignore` 排除，不会进入版本库。
+## Project materials
 
-## 编译报告
-
-需要 XeLaTeX 与 ctex。见 [`report/README.md`](report/README.md)。
-本机环境有两个坑（`tlmgr` 失效、format 版本不匹配）的处理办法也记在那里。
+- [Course report](report/main.pdf) and [XeLaTeX source](report/main.tex) — problem, workflow, evaluation and proofs.
+- [Dataset](crp_agent/data/dataset_all.csv) and [builder](crp_agent/build_dataset.py) — non-isomorphic graphs through order 8 and samples of orders 9–12.
+- [Midterm report](report/midterm.pdf) and [original agent](crp_agent/agent/) — earlier implementation retained for reference.

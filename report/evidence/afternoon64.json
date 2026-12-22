@@ -1,0 +1,3805 @@
+{
+  "settings": {
+    "mode": "run",
+    "model": "DeepSeek-V4.1-Flash",
+    "tasks": [
+      "inequalities"
+    ],
+    "limit": 500,
+    "calls": 500,
+    "tokens": 30000000,
+    "output": 600,
+    "guided": true
+  },
+  "events": [
+    {
+      "step": 1,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "ge",
+          "predictors": [
+            "omega"
+          ],
+          "signs": [
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数至少不小于团数，这是图论中最基本的普遍不等式之一；首轮从色数与团数的关系出发，检验 chi ≥ omega 的线性下界形式。",
+        "expected": "预期边界为 chi ≥ omega；易失效图族包括奇圈（omega=2, chi=3）、Mycielski 图（团数小但色数大）以及联图构造。",
+        "feedback": "有限枚举检验只表示在1至8阶图上通过；若出现反例，应优先保留目标 chi 和方向 ge，并考虑加入 alpha 或 n 等预测项修正。"
+      },
+      "outcome": {
+        "kind": "dominated",
+        "form": "chi ge [+omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "ge",
+          "coef": {
+            "omega": 1.0
+          },
+          "b": -0.0
+        },
+        "formula": "chi >= omega",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 13014,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.04294749227827622,
+        "inactive": [],
+        "detail": "发现集上受以下界支配：chi >= omega（定义）"
+      },
+      "status": "dominated",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 1,
+      "tokens_counted": 764
+    },
+    {
+      "step": 2,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "n"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "首轮 chi≥omega 是定义恒真且被支配，无法提供新信息。改从色数上界出发：对任意图有 chi≤n，且团数越大通常色数越高；用 chi≤omega+n 的形式检验团数对色数上界的增量贡献，并允许负的顶点数修正以探索 chi 与 omega、n 的联合线性关系。",
+        "expected": "预期在完全图附近较紧；易失效图族为奇圈、Mycielski 图等 omega 小但 chi 较大的图，以及稀疏二部图。",
+        "feedback": "首轮 chi≥omega 被判定为定义支配，未产生可检验新式；本轮改为上界方向并加入 n 作为预测项，后续若出现反例将据此调整符号或预测项。"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "chi le [-n,+omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "n": -0.0,
+            "omega": 1.0
+          },
+          "b": 1.0
+        },
+        "formula": "chi <= omega + 1",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 584,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9570525077217238,
+        "inactive": [
+          "n"
+        ],
+        "tested": 1,
+        "counterexample": {
+          "source": "color",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              9
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              7,
+              10
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "inv": {
+            "n": 11,
+            "m": 20,
+            "Delta": 5,
+            "delta": 3,
+            "alpha": 5,
+            "omega": 2,
+            "chi": 4,
+            "nu": 5,
+            "rho": 3.7015621187164234
+          },
+          "lhs": 4,
+          "rhs": 3.0,
+          "violation": 1.0
+        }
+      },
+      "status": "refuted",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 2,
+      "tokens_counted": 1661
+    },
+    {
+      "step": 3,
+      "task": "inequalities",
+      "decision": {
+        "action": "repair",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "上轮 chi ≤ omega+1 被11阶图反例推翻（omega=2, chi=4）。该图独立数 alpha=5，说明仅用团数加常数无法控制色数；加入独立数作为负项，形式化为 chi ≤ omega + alpha，可容纳奇圈联图等团数小但独立数大的图族，同时保留团数对色数的正向影响。",
+        "expected": "预期在奇圈、Mycielski 图及联图上比 chi≤omega+1 更宽松；仍可能在 alpha 较小而 chi 较大的稠密图或随机图上失效。",
+        "feedback": "有限检验中若 chi ≤ omega+alpha 成立，仅表示样本内未推翻；若出现 alpha 小、chi 大且 omega 小的反例，则需进一步考虑最大度或边数项。"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "chi le [-alpha,+omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "alpha": -0.5,
+            "omega": 0.5
+          },
+          "b": 4.5
+        },
+        "formula": "chi <= -0.5alpha + 0.5omega + 4.5",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 357,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9549933813796146,
+        "inactive": [],
+        "counterexample": {
+          "source": "bank",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              9
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              7,
+              10
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "inv": {
+            "n": 11,
+            "m": 20,
+            "Delta": 5,
+            "delta": 3,
+            "alpha": 5,
+            "omega": 2,
+            "chi": 4,
+            "nu": 5,
+            "rho": 3.7015621187164234
+          },
+          "lhs": 4,
+          "rhs": 3.0,
+          "violation": 1.0
+        }
+      },
+      "status": "refuted",
+      "parent": 2,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 3,
+      "tokens_counted": 2787
+    },
+    {
+      "step": 4,
+      "task": "inequalities",
+      "decision": {
+        "action": "repair",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha",
+            "n"
+          ],
+          "signs": [
+            1,
+            -1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "上一式 chi <= -0.5alpha + 0.5omega + 4.5 被11阶图（alpha=5, omega=2, chi=4）推翻，说明仅用 alpha 与 omega 的线性组合无法同时控制大独立数下的着色数；该反例的 n=11 较大，加入 n 的负系数可体现顶点数增大时独立数/团数界需收紧，同时保留 omega 正项与 alpha 负项以维持色数-团数-独立数的基本张力。",
+        "expected": "预期在奇圈、联图和 Mycielski 构造上检验；易失效图族为高独立数、低团数但色数略高的稀疏图（如该11阶反例）以及大 n 的联图。",
+        "feedback": "已推翻的 chi <= omega+1 与 chi <= -0.5alpha+0.5omega+4.5 表明需要同时纳入 n 与 alpha 的负向修正；本轮保留目标 chi 与方向 le，改变预测项为 omega、alpha、n 并令 n 取负号，以修复反例中 n 较大导致的越界。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "chi le [-alpha,-n,+omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "alpha": -0.5,
+            "n": -0.0,
+            "omega": 0.5
+          },
+          "b": 4.5
+        },
+        "formula": "chi <= -0.5alpha + 0.5omega + 4.5",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 357,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9549933813796146,
+        "inactive": [
+          "n"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": 3,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 4,
+      "tokens_counted": 4160
+    },
+    {
+      "step": 5,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "Delta"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数上界常由团数与最大度共同控制：Brooks 型结果给出 chi≤Delta+1，而团数刻画局部稠密性；在奇圈、联图和 Mycielski 构造中，omega 与 Delta 分别反映团块和分支度，二者相加可覆盖 chi 超过 omega+1 的情形，同时避免直接使用已被反例推翻的 alpha 项。",
+        "expected": "预期对奇圈、联图和 Mycielski 图给出较宽松但可检验的上界；易失效图族可能是高最大度但色数接近 Delta 的临界图或稀疏高色数图。",
+        "feedback": "已有 chi≥omega 为定义性下界；chi≤omega+1 与含 alpha 的线性上界均被 n=11,m=20,Delta=5,alpha=5,omega=2,chi=4 反例推翻。本轮改用 omega 与 Delta 的正系数，检验有限枚举中是否仍出现违反；若被推翻，应优先考虑加入 nu 或改用 rho 等谱量修正。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "chi le [+Delta,+omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "Delta": -0.0,
+            "omega": 1.0
+          },
+          "b": 1.0
+        },
+        "formula": "chi <= omega + 1",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 584,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9570525077217238,
+        "inactive": [
+          "Delta"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 5,
+      "tokens_counted": 5610
+    },
+    {
+      "step": 6,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "既有反例表明仅用 omega 与 alpha 的负系数无法控制色数；改为让 alpha 以正号进入，检验色数是否可由团数与独立数的联合上界刻画。对奇圈、联图与 Mycielski 构造，alpha 增大通常伴随更多可着色结构，因此正号具有组合动机。",
+        "expected": "预期在奇圈、联图及 Mycielski 图上检验；若出现高 alpha 但色数仍高的图族，该上界易失效。",
+        "feedback": "已有 chi<=omega+1 被 n=11,m=20 的反例推翻，chi<=-0.5alpha+0.5omega+4.5 也被同一反例推翻；本轮不再沿用负 alpha 项，而改试正 alpha 项，并避开已出现数值等价的 n 与 Delta 组合。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "chi le [+alpha,+omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "alpha": -0.0,
+            "omega": 1.0
+          },
+          "b": 1.0
+        },
+        "formula": "chi <= omega + 1",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 584,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9570525077217238,
+        "inactive": [
+          "alpha"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 6,
+      "tokens_counted": 7145
+    },
+    {
+      "step": 7,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "n",
+          "direction": "le",
+          "predictors": [
+            "m",
+            "nu"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 3 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "degenerate",
+        "detail": "求解失败或所有变量系数为零"
+      },
+      "status": "degenerate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 6,
+      "tokens_counted": 7145
+    },
+    {
+      "step": 8,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "m",
+          "direction": "le",
+          "predictors": [
+            "Delta",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "dense"
+        },
+        "reason": "边数 m 与最大度 Delta、邻接谱半径 rho 高度相关；对稠密图，团和孤点构造中边数受最大度与谱半径共同约束，尝试线性上界 m ≤ a·Delta + b·rho + c。",
+        "expected": "预期在团加孤点的稠密图族上较紧；在星形、二部图或高谱半径低最大度图族上可能失效。",
+        "feedback": "此前 chi 的 alpha/omega 形式已被反例推翻并出现等价与退化；本轮转向 m，使用 fresh_forms 中的 m le [+Delta,+rho]，用 dense 策略检验团与孤点构造，若被反例推翻再考虑调整符号或加入稀疏图变量。"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "m le [+Delta,+rho]",
+        "eq": {
+          "target": "m",
+          "direction": "le",
+          "coef": {
+            "Delta": 0.0,
+            "rho": 4.000000000000002
+          },
+          "b": -0.0
+        },
+        "formula": "m <= 4rho",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 29,
+          "max_violation": 0.0
+        },
+        "mean_slack": 1.6007859763703098,
+        "inactive": [
+          "Delta"
+        ],
+        "counterexample": {
+          "source": "bank",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              9
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              7,
+              10
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "inv": {
+            "n": 11,
+            "m": 20,
+            "Delta": 5,
+            "delta": 3,
+            "alpha": 5,
+            "omega": 2,
+            "chi": 4,
+            "nu": 5,
+            "rho": 3.7015621187164234
+          },
+          "lhs": 20,
+          "rhs": 14.8062484748657,
+          "violation": 5.193751525134299
+        }
+      },
+      "status": "refuted",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 7,
+      "tokens_counted": 8590
+    },
+    {
+      "step": 9,
+      "task": "inequalities",
+      "decision": {
+        "action": "repair",
+        "args": {
+          "target": "m",
+          "direction": "le",
+          "predictors": [
+            "Delta",
+            "rho",
+            "n"
+          ],
+          "signs": [
+            1,
+            1,
+            -1
+          ],
+          "strategy": "sparse"
+        },
+        "reason": "第8轮反例为 n=11,m=20,Delta=5,rho≈3.702，原式 m≤4rho 给出 20≤14.81 而失效。该图边数相对谱半径偏高，说明仅用 Delta 与 rho 的线性上界不足以覆盖较稀疏但非树状图；加入 -n 可把“每顶点平均边密度”纳入修正，同时保留 Delta、rho 的正贡献，符合 m 随最大度与谱半径增长、随顶点数摊薄的基本动机。",
+        "expected": "预期在星形、二部图及一般稀疏图上较稳；易失效图族为高平均度正则图或稠密图，因为 -n 会压低上界。",
+        "feedback": "已有有限检验中 m 与 rho 强相关，但第8轮反例表明纯 rho 线性界过紧；本轮用 n 作密度修正，若再被高平均度图推翻，应转向 m 与 n、Delta 的组合或改用 ge 方向。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "m le [+Delta,-n,+rho]",
+        "eq": {
+          "target": "m",
+          "direction": "le",
+          "coef": {
+            "Delta": 0.0,
+            "n": -0.0,
+            "rho": 4.0
+          },
+          "b": -0.0
+        },
+        "formula": "m <= 4rho",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 29,
+          "max_violation": 7.105427357601002e-15
+        },
+        "mean_slack": 1.6007859763703032,
+        "inactive": [
+          "Delta",
+          "n"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": 8,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 8,
+      "tokens_counted": 10137
+    },
+    {
+      "step": 10,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数受团数下界约束，而邻接谱半径在奇圈、联图和Mycielski构造中随图扩张而增大；以 omega 与 rho 的线性组合上界 chi，可检验谱信息是否比单独 omega+1 更能刻画色数上界。",
+        "expected": "预期对奇圈、Mycielski图等无大团但色数较高的图族较紧；若系数过小，可能被高阶Mycielski图或联图推翻。",
+        "feedback": "此前 chi<=omega+1 在有限枚举中与拟合关系等价；本轮改用 rho 作为额外预测项，避免重复 alpha、Delta、n 的已试形式，并利用强相关 omega-rho 与 chi-rho 检验谱半径能否提供独立约束。"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "chi le [+omega,+rho]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "omega": 0.5378505057459025,
+            "rho": 0.3428950951717129
+          },
+          "b": 1.2969302878308107
+        },
+        "formula": "chi <= 0.53785051omega + 0.3428951rho + 1.2969303",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 4,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9401728896804137,
+        "inactive": [],
+        "counterexample": {
+          "source": "bank",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              9
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              7,
+              10
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "inv": {
+            "n": 11,
+            "m": 20,
+            "Delta": 5,
+            "delta": 3,
+            "alpha": 5,
+            "omega": 2,
+            "chi": 4,
+            "nu": 5,
+            "rho": 3.7015621187164234
+          },
+          "lhs": 4,
+          "rhs": 3.6418787943038913,
+          "violation": 0.3581212056961087
+        }
+      },
+      "status": "refuted",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 9,
+      "tokens_counted": 11623
+    },
+    {
+      "step": 11,
+      "task": "inequalities",
+      "decision": {
+        "action": "repair",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "rho",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "上一式 chi≤aω+bρ+c 被11阶反例推翻：该图ω=2、ρ≈3.70、chi=4，说明仅靠团数与谱半径会低估色数。独立数α=5反映图较稀疏、可能存在奇圈或Mycielski型结构；加入负号α可在保持团数主项的同时，对稀疏高色数图给出更宽松的界，避免把独立数大的图误判为低色数。",
+        "expected": "预期对奇圈、联图和Mycielski构造仍给出非平凡上界；易失效图族是α小但χ高的稠密图，或ρ大而ω小的图。",
+        "feedback": "若有限检验通过，仅表示在1至8阶枚举图上拟合成立；若再出现反例，应优先检查α的系数是否过强，并考虑改用Delta或n替换α。"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "chi le [-alpha,+omega,+rho]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "alpha": -0.0382036876626972,
+            "omega": 0.5275765693805304,
+            "rho": 0.33634516661320885
+          },
+          "b": 1.463174966326008
+        },
+        "formula": "chi <= -0.038203688alpha + 0.52757657omega + 0.33634517rho + 1.463175",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 4,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9117245564317007,
+        "inactive": [],
+        "counterexample": {
+          "source": "bank",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              9
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              7,
+              10
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "inv": {
+            "n": 11,
+            "m": 20,
+            "Delta": 5,
+            "delta": 3,
+            "alpha": 5,
+            "omega": 2,
+            "chi": 4,
+            "nu": 5,
+            "rho": 3.7015621187164234
+          },
+          "lhs": 4,
+          "rhs": 3.5723121943224005,
+          "violation": 0.42768780567759945
+        }
+      },
+      "status": "refuted",
+      "parent": 10,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 10,
+      "tokens_counted": 13246
+    },
+    {
+      "step": 12,
+      "task": "inequalities",
+      "decision": {
+        "action": "repair",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "rho",
+            "Delta"
+          ],
+          "signs": [
+            1,
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "上一轮公式 chi ≤ -0.038α + 0.528ω + 0.336ρ + 1.463 被11阶反例推翻：该图 α=5、ω=2、ρ≈3.70、χ=4，右端仅3.57。反例中 α 较大却仍需要4色，说明把 α 作为负项会错误压低上界；同时 Δ=5 表明高最大度允许更多局部结构。保留目标 χ 与方向 le，去掉 α 的负项，改用 Δ 的正项，以捕捉高最大度图可能需要更多颜色的机制，并保留 ω 与 ρ 的已有正相关。",
+        "expected": "预期对奇圈、联图及 Mycielski 型图给出更稳健的色数上界；易失效图族为高 α、低 ω 但高 Δ 的稀疏图，以及 Δ 很小而 χ 较大的图。",
+        "feedback": "前两轮 χ 上界均因11阶图（ω=2、ρ≈3.70、χ=4）被推翻；本轮不再使用 α 负项，改以 Δ 正项补偿。若再次被反例推翻，应优先检查 Δ 与 χ 的局部失配，并考虑改用 n 或 m 等全局量。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "chi le [+Delta,+omega,+rho]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "Delta": 0.0,
+            "omega": 0.5378505057459025,
+            "rho": 0.3428950951717129
+          },
+          "b": 1.2969302878308107
+        },
+        "formula": "chi <= 0.53785051omega + 0.3428951rho + 1.2969303",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 4,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9401728896804137,
+        "inactive": [
+          "Delta"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": 11,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 11,
+      "tokens_counted": 15077
+    },
+    {
+      "step": 13,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "Delta"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数上界常由团数控制，但奇圈、Mycielski 图等会使 chi 超过 omega；最大度 Delta 可补偿这些无大团却需更多颜色的结构。采用 chi ≤ a·omega + b·Delta + c 是对 Brooks 型直觉的线性化，且未在 recent_forms 中出现。",
+        "expected": "预期在团图、联图上较紧；在 Mycielski 图、奇圈或高 Delta 低 omega 的图上可能失效。",
+        "feedback": "已有反例显示仅用 omega 与 rho 或 alpha 的线性上界在 n=11,m=20 图上偏紧；本轮改用 Delta 作为补偿项。若再次被反例推翻，应优先保留 chi≤方向并考虑加入 nu 或改符号。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+Delta,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 12,
+      "tokens_counted": 16843
+    },
+    {
+      "step": 14,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "ge",
+          "predictors": [
+            "omega",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数至少不小于团数，且邻接谱半径对高色数图通常有正贡献；在奇圈、Mycielski 与联图上检验 chi 的下界形式，避免继续使用已被反例推翻的上界。",
+        "expected": "预期对团数主导的图成立；在无三角形高色数图（如 Mycielski 构造）或谱半径较小但色数较高的图上可能失效。",
+        "feedback": "此前 chi≤aω+bρ+c 在 11 阶图被反例推翻，说明上界方向不稳；本轮改查下界 chi≥aω+bρ，若被反例推翻则优先保留方向并调整预测项或符号。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "chi ge [+omega,+rho]",
+        "eq": {
+          "target": "chi",
+          "direction": "ge",
+          "coef": {
+            "omega": 1.0,
+            "rho": 0.0
+          },
+          "b": -0.0
+        },
+        "formula": "chi >= omega",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 13014,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.04294749227827622,
+        "inactive": [
+          "rho"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 13,
+      "tokens_counted": 18540
+    },
+    {
+      "step": 15,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "n",
+          "direction": "ge",
+          "predictors": [
+            "m",
+            "nu"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 3 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "dominated",
+        "form": "n ge [+m,+nu]",
+        "eq": {
+          "target": "n",
+          "direction": "ge",
+          "coef": {
+            "m": -0.0,
+            "nu": 2.0
+          },
+          "b": -0.0
+        },
+        "formula": "n >= 2nu",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 10521,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.4070451536990734,
+        "inactive": [
+          "m"
+        ],
+        "detail": "发现集上受以下界支配：n >= 2*nu（匹配数）"
+      },
+      "status": "dominated",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 13,
+      "tokens_counted": 18540
+    },
+    {
+      "step": 16,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "上轮 chi>=omega 已被视为等价关系；本轮转向色数的上界。已知 chi<=Delta+1 且 chi<=n，而谱半径 rho 与最大度、边数及色数均强相关。对奇圈、联图和 Mycielski 图，团数 omega 控制局部团结构，rho 反映整体扩张，二者联合可给出比单纯 omega 更紧的色数上界；同时保留正系数以符合 chi 随团数和谱半径增长的趋势。",
+        "expected": "预期边界为 chi <= a*omega + b*rho + c；易失效图族包括高色数但小团数的 Mycielski 图、奇圈联图以及谱半径较大但团数较小的稀疏图。",
+        "feedback": "已有 chi<=omega+rho 形式未在 recent_forms 中出现；若有限检验通过，可继续考察加入 -alpha 或 -n 的修正；若被反例推翻，应优先检查 Mycielski 型小团高色数图，并据反例调整符号或预测项。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+omega,+rho]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 14,
+      "tokens_counted": 20253
+    },
+    {
+      "step": 17,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "Delta",
+          "direction": "le",
+          "predictors": [
+            "m",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "sparse"
+        },
+        "reason": "最大度受边数与谱半径共同控制：高谱半径通常伴随较大度，而稀疏星形图可检验 m 与 rho 的线性组合是否足以覆盖 Delta；采用稀疏策略优先暴露星形和二部图边界。",
+        "expected": "预期对星形、二部图及低边数图较紧；易失效图族可能是高最大度但谱半径相对不高的非正则图。",
+        "feedback": "若有限枚举中出现 Delta 超过右边，则记录反例并据此调整预测项或符号；若未产生新式，则改试 fresh_forms 中 delta 或 alpha 的未试方向。"
+      },
+      "outcome": {
+        "kind": "degenerate",
+        "detail": "求解失败或所有变量系数为零"
+      },
+      "status": "degenerate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 15,
+      "tokens_counted": 21748
+    },
+    {
+      "step": 18,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "delta",
+          "direction": "le",
+          "predictors": [
+            "alpha",
+            "m"
+          ],
+          "signs": [
+            -1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 6 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "delta le [-alpha,+m]",
+        "eq": {
+          "target": "delta",
+          "direction": "le",
+          "coef": {
+            "alpha": -0.4285714285714414,
+            "m": 0.14285714285713857
+          },
+          "b": 3.428571428571531
+        },
+        "formula": "delta <= -0.42857143alpha + 0.14285714m + 3.4285714",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 6,
+          "max_violation": 3.019806626980426e-14
+        },
+        "mean_slack": 2.1325089824133787,
+        "inactive": [],
+        "tested": 48,
+        "validation": {
+          "count": 10279,
+          "violations": 7,
+          "tight": 4,
+          "max_violation": 0.5714285714286058,
+          "counterexample": {
+            "source": "validation",
+            "edges": [
+              [
+                5,
+                6
+              ],
+              [
+                6,
+                10
+              ]
+            ],
+            "inv": {
+              "n": 11,
+              "m": 2,
+              "Delta": 2,
+              "delta": 0,
+              "alpha": 10,
+              "omega": 2,
+              "chi": 2,
+              "nu": 1,
+              "rho": 1.4142135623730954
+            },
+            "lhs": 0,
+            "rhs": -0.5714285714286058,
+            "violation": 0.5714285714286058
+          }
+        },
+        "counterexample": {
+          "source": "validation",
+          "edges": [
+            [
+              5,
+              6
+            ],
+            [
+              6,
+              10
+            ]
+          ],
+          "inv": {
+            "n": 11,
+            "m": 2,
+            "Delta": 2,
+            "delta": 0,
+            "alpha": 10,
+            "omega": 2,
+            "chi": 2,
+            "nu": 1,
+            "rho": 1.4142135623730954
+          },
+          "lhs": 0,
+          "rhs": -0.5714285714286058,
+          "violation": 0.5714285714286058
+        }
+      },
+      "status": "refuted",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 15,
+      "tokens_counted": 21748
+    },
+    {
+      "step": 19,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "上一轮 delta 的线性式被 11 阶反例推翻，说明最小度与独立数、边数的简单线性关系不稳；回到首轮动机，色数至少受团数控制，而独立数增大通常允许更少颜色，故检验 chi 是否可由 omega 与 alpha 的线性组合上界。该形式未在 recent_forms 中出现，且与已知 chi>=omega 互补。",
+        "expected": "预期在奇圈、联图、Mycielski 图上较紧；易失效图族为高独立数但色数仍较高的图（如 Mycielski 构造或稀疏高色图）。",
+        "feedback": "若有限检验通过，仅表示在 1 至 8 阶枚举图上拟合有效；若被反例推翻，应优先保留 chi le 方向并调整预测项或符号，尤其关注 alpha 系数是否需转正或引入 rho。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [-alpha,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 16,
+      "tokens_counted": 23439
+    },
+    {
+      "step": 20,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "n"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "奇圈与联图显示：团数给色数下界，但顶点数增大时色数相对团数的余量受 n 约束；尝试 chi ≤ omega + n 的线性形式，并用负 n 系数检验是否可压缩到更紧的界。",
+        "expected": "预期对团数接近色数的图成立；易失效图族为 Mycielski 图、奇圈联图等色数远高于团数的构造。",
+        "feedback": "若被反例推翻，应检查反例是否来自高色数低团数图，并据此调整 omega 与 n 的系数或改换预测项；有限拟合通过不代表普遍成立。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [-n,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 17,
+      "tokens_counted": 25054
+    },
+    {
+      "step": 21,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "omega",
+          "direction": "le",
+          "predictors": [
+            "chi",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "团数不超过色数，且邻接谱半径对含大团或高连通结构有正贡献；用 chi 与 rho 共同上界 omega 可检验“色数控制团数、谱半径补充稠密团信息”的普遍不等式。",
+        "expected": "预期对奇圈、Mycielski 图等低团数高色数图较松；易在含大团但谱半径相对不高的联图或稠密图上失效。",
+        "feedback": "此前 chi le [+omega,+rho] 已在第16轮被判定为重复形式，本轮改为以 omega 为目标、chi 和 rho 为预测项，方向仍为 le；若有限枚举拟合出正系数且未出现反例，可继续在 color 策略下检验联图与 Mycielski 图。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "omega le [+chi,+rho]",
+        "eq": {
+          "target": "omega",
+          "direction": "le",
+          "coef": {
+            "chi": 1.0,
+            "rho": -0.0
+          },
+          "b": -0.0
+        },
+        "formula": "omega <= chi",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 13014,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.04294749227827622,
+        "inactive": [
+          "rho"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 18,
+      "tokens_counted": 26707
+    },
+    {
+      "step": 22,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "alpha",
+          "direction": "le",
+          "predictors": [
+            "delta",
+            "m"
+          ],
+          "signs": [
+            -1,
+            -1
+          ],
+          "strategy": "sparse"
+        },
+        "feedback": "连续 3 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "alpha le [-delta,-m]",
+        "eq": {
+          "target": "alpha",
+          "direction": "le",
+          "coef": {
+            "delta": -0.0,
+            "m": -0.2
+          },
+          "b": 8.6
+        },
+        "formula": "alpha <= -0.2m + 8.6",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 2,
+          "max_violation": 0.0
+        },
+        "mean_slack": 2.3742167965877328,
+        "inactive": [
+          "delta"
+        ],
+        "counterexample": {
+          "source": "bank",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              9
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              7,
+              10
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "inv": {
+            "n": 11,
+            "m": 20,
+            "Delta": 5,
+            "delta": 3,
+            "alpha": 5,
+            "omega": 2,
+            "chi": 4,
+            "nu": 5,
+            "rho": 3.7015621187164234
+          },
+          "lhs": 5,
+          "rhs": 4.6,
+          "violation": 0.40000000000000036
+        }
+      },
+      "status": "refuted",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 18,
+      "tokens_counted": 26707
+    },
+    {
+      "step": 23,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "alpha",
+          "direction": "ge",
+          "predictors": [
+            "n",
+            "m"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "dense"
+        },
+        "reason": "独立数至少为 n-m：每删去一条边至多使独立数增加1，而空图独立数为n；等价地，取最大独立集补集，其大小至多覆盖全部m条边，故 alpha >= n-m。该形式与已试的 alpha<=... 方向相反，且用 n 与 m 的精确组合，适合检验团和孤点构造。",
+        "expected": "预期在稠密图（大团加孤点）上紧；在星形、二部图或随机图中右侧可能过松，但不应失效；若出现 alpha < n-m 则直接推翻。",
+        "feedback": "若通过有限检验，可继续尝试 alpha >= n-m+nu 或加入 Delta；若被反例推翻，优先保留目标与方向，改用 alpha >= n-Delta 或 alpha >= n/(Delta+1) 等图论界。"
+      },
+      "outcome": {
+        "kind": "survived",
+        "form": "alpha ge [-m,+n]",
+        "eq": {
+          "target": "alpha",
+          "direction": "ge",
+          "coef": {
+            "m": -0.062499999999999674,
+            "n": 0.4375000000000029
+          },
+          "b": -0.7500000000000275
+        },
+        "formula": "alpha >= -0.0625m + 0.4375n - 0.75",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 3,
+          "max_violation": 4.6629367034256575e-15
+        },
+        "mean_slack": 1.65280280188263,
+        "inactive": [],
+        "tested": 80,
+        "validation": {
+          "count": 10279,
+          "violations": 0,
+          "tight": 0,
+          "max_violation": -0.06249999999999023
+        },
+        "holdout": {
+          "count": 3933,
+          "violations": 0,
+          "tight": 0,
+          "max_violation": -0.5624999999999769
+        }
+      },
+      "status": "survived",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 19,
+      "tokens_counted": 28481
+    },
+    {
+      "step": 24,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "nu"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数受团数与最大匹配数共同约束：团给出下界，匹配数反映可覆盖边与顶点分裂程度；在奇圈、联图和 Mycielski 构造中，omega 与 nu 的组合可区分高色数但小团或匹配受限的图。",
+        "expected": "预期边界 chi <= a*omega + b*nu + c；易失效图族为 Mycielski 图及高色数稀疏图，其中 omega 很小而 nu 较大。",
+        "feedback": "已有实验显示 chi 与 omega 强相关，且 chi le omega 类形式已被等价或重复检验；本轮改用 nu 作为补充预测项，避免重复 recent_forms，并可用 pending 的 alpha 关系作后续交叉复核。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "chi le [+nu,+omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "nu": 0.0,
+            "omega": 1.0
+          },
+          "b": 1.0
+        },
+        "formula": "chi <= omega + 1",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 584,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9570525077217238,
+        "inactive": [
+          "nu"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 20,
+      "tokens_counted": 30176
+    },
+    {
+      "step": 25,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数受团数下界与独立数上界共同约束：由 chi <= n-alpha+1 与 n 可由 omega 和 alpha 的极值结构间接控制，尝试用 omega 正项与 alpha 负项刻画 chi 的上界；该形式未出现在 recent_forms 中，且能检验奇圈、Mycielski 图与联图上的紧性。",
+        "expected": "预期对奇圈、Mycielski 图和联图给出较紧上界；易在稀疏二部图或高独立数图上失效，因为 alpha 大时负项可能过度压低右端。",
+        "feedback": "已有 chi 与 omega 强相关且 chi<=omega+1 在有限检验中数值等价；alpha 相关形式尚未直接用于 chi 上界。若本轮被反例推翻，下一轮应优先保留 chi le 方向并改用 Delta 或 rho 修正；pending 的 alpha 下界不作为反例。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [-alpha,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 21,
+      "tokens_counted": 31949
+    },
+    {
+      "step": 26,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "Delta",
+          "direction": "ge",
+          "predictors": [
+            "m",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "dense"
+        },
+        "reason": "由最大度与边数、邻接谱半径的强相关出发，检验 Delta 是否可由 m 与 rho 的正线性组合下界；该形式在 fresh_forms 中尚未尝试，且对团、孤点等稠密结构有明确动机。",
+        "expected": "预期在稠密图、星形及二部图上较紧；易失效于高最大度但谱半径受抑制的稀疏或不规则图族。",
+        "feedback": "仅作有限枚举拟合与检验；若出现反例，将据其结构修正预测项或符号，不把 pending_examples 当作反例。"
+      },
+      "outcome": {
+        "kind": "dominated",
+        "form": "Delta ge [+m,+rho]",
+        "eq": {
+          "target": "Delta",
+          "direction": "ge",
+          "coef": {
+            "m": -0.0,
+            "rho": 0.9999999999999998
+          },
+          "b": -0.0
+        },
+        "formula": "Delta >= rho",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 142,
+          "max_violation": 3.552713678800501e-15
+        },
+        "mean_slack": 1.3411257591799652,
+        "inactive": [
+          "m"
+        ],
+        "detail": "发现集上受以下界支配：Delta >= rho（谱半径不超过最大度）"
+      },
+      "status": "dominated",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 22,
+      "tokens_counted": 33690
+    },
+    {
+      "step": 27,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "nu",
+          "direction": "le",
+          "predictors": [
+            "m",
+            "n"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "sparse"
+        },
+        "feedback": "连续 3 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "nu le [+m,+n]",
+        "eq": {
+          "target": "nu",
+          "direction": "le",
+          "coef": {
+            "m": -0.0,
+            "n": 0.5
+          },
+          "b": -0.0
+        },
+        "formula": "nu <= 0.5n",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 10521,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.2035225768495367,
+        "inactive": [
+          "m"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 22,
+      "tokens_counted": 33690
+    },
+    {
+      "step": 28,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "rho",
+          "direction": "le",
+          "predictors": [
+            "Delta",
+            "m"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "sparse"
+        },
+        "reason": "邻接谱半径受最大度与边数共同控制：rho≤Delta，且对稀疏图边数m给出额外线性约束；采用非负系数拟合rho≤a·Delta+b·m+c，可在星形、二部图及低边数图上检验该上界。",
+        "expected": "预期在星形、二部图及稀疏图上较紧；在稠密图或高谱半径的强正则图上可能因m项系数不足而失效。",
+        "feedback": "此前rho尚无已检验形式；本轮用稀疏策略检验Delta与m对rho的联合上界，若出现反例，优先保留rho≤方向并调整m项符号或改用Delta与nu等预测项。"
+      },
+      "outcome": {
+        "kind": "survived",
+        "form": "rho le [+Delta,+m]",
+        "eq": {
+          "target": "rho",
+          "direction": "le",
+          "coef": {
+            "Delta": -0.0,
+            "m": 0.1999999999999999
+          },
+          "b": 2.000000000000001
+        },
+        "formula": "rho <= 0.2m + 2",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 7,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9188724866398843,
+        "inactive": [
+          "Delta"
+        ],
+        "tested": 80,
+        "validation": {
+          "count": 10279,
+          "violations": 0,
+          "tight": 0,
+          "max_violation": -0.4357520615397883
+        },
+        "holdout": {
+          "count": 3933,
+          "violations": 0,
+          "tight": 0,
+          "max_violation": -0.8009276035706301
+        }
+      },
+      "status": "survived",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 23,
+      "tokens_counted": 35404
+    },
+    {
+      "step": 29,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "dense"
+        },
+        "reason": "色数受团数与独立数共同约束：团给出下界，独立数反映可压缩的着色结构；在团-孤点稠密构造中，大团提高 omega，而大量孤点提高 alpha，检验 chi 是否可由 omega+alpha 的线性上界控制。",
+        "expected": "预期在团加孤点、联图等稠密图族上较紧；在奇圈、Mycielski 图等 alpha 与 omega 接近但 chi 较大的图族上可能失效。",
+        "feedback": "若出现反例，优先检查是否应改为 chi <= omega + c*alpha 的负号或加入 n 项；pending 样本仅作待复核，不作为反例。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+alpha,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 24,
+      "tokens_counted": 37103
+    },
+    {
+      "step": 30,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "nu"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数由团数下界控制，而最大匹配数反映图的全局覆盖规模；在奇圈、联图和 Mycielski 构造中，chi 常随 omega 与 nu 增大，尝试以两者之和给出上界。",
+        "expected": "预期对团数较大且匹配数较大的稠密图较紧；易失效于 Mycielski 图（omega 小、chi 大）或高色数稀疏图。",
+        "feedback": "若出现反例，优先检查 Mycielski 或奇圈联图；若被推翻，可保留 chi≤ 方向并改用 alpha 或 rho 修正。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+nu,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 25,
+      "tokens_counted": 38764
+    },
+    {
+      "step": 31,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "omega",
+          "direction": "ge",
+          "predictors": [
+            "chi",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "团数下界与色数、谱半径的关系：chi≥omega，且谱半径可约束团结构；取omega≥chi+rho可检验强相关变量是否产生非平凡下界，并借奇圈、联图和Mycielski图检验色数与团数分离时的失效。",
+        "expected": "预期在团数接近色数的图上较紧；易在奇圈、Mycielski图等chi远大于omega的图族失效。",
+        "feedback": "此前chi≤omega+alpha、chi≤omega+nu等上界多为重复或等价；本轮改从fresh_forms的omega下界出发，用color策略检验色数-团数分离图，若被反例推翻则优先保留omega与ge方向并修正预测项或符号。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "omega ge [+chi,+rho]",
+        "eq": {
+          "target": "omega",
+          "direction": "ge",
+          "coef": {
+            "chi": 1.0,
+            "rho": -0.0
+          },
+          "b": -1.0
+        },
+        "formula": "omega >= chi - 1",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 584,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9570525077217238,
+        "inactive": [
+          "rho"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 26,
+      "tokens_counted": 40494
+    },
+    {
+      "step": 32,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "n",
+          "direction": "le",
+          "predictors": [
+            "Delta",
+            "nu"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 3 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "degenerate",
+        "detail": "求解失败或所有变量系数为零"
+      },
+      "status": "degenerate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 26,
+      "tokens_counted": 40494
+    },
+    {
+      "step": 33,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "Delta",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "由色数-团数关系出发，最大度Delta通常受团数omega和邻接谱半径rho共同控制：高团数或高谱半径往往意味着存在较密的局部结构，从而限制最大度。采用color策略重点检验奇圈、联图和Mycielski图，这些图族中omega与rho对Delta的联合约束可能较紧。",
+        "expected": "预期边界Delta ≤ a·omega + b·rho + c；易失效图族包括高最大度但团数和谱半径均较小的稀疏图，如星形、二部图或带少量长边的图。",
+        "feedback": "使用已有结果中omega-chi高相关、Delta-rho中等相关的信息，并避开已出现的Delta≤m+rho、Delta≥m+rho等形式；若有限检验出现反例，下一轮可据此调整预测项或符号。"
+      },
+      "outcome": {
+        "kind": "degenerate",
+        "detail": "求解失败或所有变量系数为零"
+      },
+      "status": "degenerate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 27,
+      "tokens_counted": 42214
+    },
+    {
+      "step": 34,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "rho",
+          "direction": "ge",
+          "predictors": [
+            "Delta",
+            "m"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "sparse"
+        },
+        "reason": "邻接谱半径至少由最大度和边数共同支撑：星形图给出 rho≈sqrt(Delta)，而二部图/稀疏图可检验线性下界是否过强；与 fresh_forms 的 rho ge [+Delta,+m] 同向但改选稀疏图族以区分紧致边界。",
+        "expected": "预期在星形、二部图及低度稀疏图上检验；若常数截距为正或边数项过强，星形/匹配图族可能使其失效。",
+        "feedback": "此前 rho le [+Delta,+m] 已作为待复核形式出现，本轮改方向为下界并选 sparse 策略；若被反例推翻，下一轮可 repair 保留 rho ge 并调整预测项或符号。"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "rho ge [+Delta,+m]",
+        "eq": {
+          "target": "rho",
+          "direction": "ge",
+          "coef": {
+            "Delta": 0.11010554771508756,
+            "m": 0.21605053208929714
+          },
+          "b": -0.0
+        },
+        "formula": "rho >= 0.11010555Delta + 0.21605053m",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 10,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.2959407552448164,
+        "inactive": [],
+        "counterexample": {
+          "source": "bank",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              9
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              9
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              8
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              6,
+              10
+            ],
+            [
+              7,
+              10
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "inv": {
+            "n": 11,
+            "m": 20,
+            "Delta": 5,
+            "delta": 3,
+            "alpha": 5,
+            "omega": 2,
+            "chi": 4,
+            "nu": 5,
+            "rho": 3.7015621187164234
+          },
+          "lhs": 3.7015621187164234,
+          "rhs": 4.871538380361381,
+          "violation": 1.1699762616449574
+        }
+      },
+      "status": "refuted",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 28,
+      "tokens_counted": 43899
+    },
+    {
+      "step": 35,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数上界常由团数控制，而独立数越大通常允许更少颜色；在奇圈、联图和 Mycielski 构造中，omega 与 alpha 的此消彼长可检验 chi≤a*omega−b*alpha+c 的线性边界。",
+        "expected": "预期对完全图、奇圈和联图较紧；易在 Mycielski 图或高色数小团图上失效。",
+        "feedback": "已有 chi≤omega+nu 等关系被重复或等价，且 rho 下界刚被反例推翻；本轮改用 alpha 作为负项，避免重复近期形式，并用 color 策略集中检验奇圈、联图和 Mycielski 图。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [-alpha,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 29,
+      "tokens_counted": 45632
+    },
+    {
+      "step": 36,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "Delta"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数受团数和最大度共同控制：Brooks 型界给出 chi≤Delta+1（非完全图/奇圈），而 chi 与 omega 强相关；以 omega 与 Delta 的线性组合拟合 chi 上界，可检验是否比单独 omega 或 Delta 更紧，并覆盖奇圈、联图和 Mycielski 图。",
+        "expected": "预期在完全图、奇圈和联图上较紧；在 Mycielski 图或高 Delta 低 omega 的稀疏图上可能失效。",
+        "feedback": "此前 chi≤omega+alpha 与 chi≤omega+rho 等已重复或等价；本轮改用 omega 与 Delta 的未试组合，并采用 color 策略集中检验奇圈、联图、Mycielski 图。若被反例推翻，下一轮可保留目标与方向，改用 omega 与 alpha 或调整符号。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+Delta,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 30,
+      "tokens_counted": 47403
+    },
+    {
+      "step": 37,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "m",
+          "direction": "ge",
+          "predictors": [
+            "Delta",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "sparse"
+        },
+        "reason": "由最大度与邻接谱半径控制边数：对非空简单图，m 至少与 Delta、rho 同向增长；星形图给出 m=Delta 且 rho=sqrt(Delta)，二部图与稀疏图可检验该下界是否过强。",
+        "expected": "预期在星形、二部图等稀疏图族上边界较紧；在含多个高次顶点的图或稠密图上可能因 m 远大于 Delta+rho 而失效。",
+        "feedback": "若被反例推翻，优先保留 m ge 与方向，改用 Delta 与 n 或 rho 与 n 的组合，并检查星形和二部图上的紧性；pending_examples 不作反例使用。"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "m ge [+Delta,+rho]",
+        "eq": {
+          "target": "m",
+          "direction": "ge",
+          "coef": {
+            "Delta": 0.7859876813030227,
+            "rho": 3.956409991521594
+          },
+          "b": -8.96959069129846
+        },
+        "formula": "m >= 0.78598768Delta + 3.95641rho - 8.9695907",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 6,
+          "max_violation": 7.105427357601002e-15
+        },
+        "mean_slack": 3.4899834229560653,
+        "inactive": [],
+        "tested": 2,
+        "counterexample": {
+          "source": "sparse",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "inv": {
+            "n": 9,
+            "m": 8,
+            "Delta": 8,
+            "delta": 1,
+            "alpha": 8,
+            "omega": 2,
+            "chi": 2,
+            "nu": 1,
+            "rho": 2.8284271247461903
+          },
+          "lhs": 8,
+          "rhs": 8.50872809576224,
+          "violation": 0.5087280957622404
+        }
+      },
+      "status": "refuted",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 31,
+      "tokens_counted": 49157
+    },
+    {
+      "step": 38,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "nu"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "奇圈与Mycielski图显示色数可远大于团数，但最大匹配数nu随顶点覆盖结构增长；对无孤立点的图，chi常受omega与nu共同约束，尝试chi≤a*omega+b*nu+c以捕捉色数与匹配规模的联合上界。",
+        "expected": "预期对奇圈、Mycielski图及联图给出非平凡上界；易失效图族为高色数但匹配数较小的稠密图或含大量孤立点的图。",
+        "feedback": "若被反例推翻，优先保留chi≤方向，改用Delta或alpha替换nu，并依据反例的匹配数与色数差距调整符号；pending样本仅作待复核，不作反例。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+nu,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 32,
+      "tokens_counted": 50972
+    },
+    {
+      "step": 39,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "nu"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "sparse"
+        },
+        "reason": "上轮 chi≤omega+nu 被判重复，但该形式在稀疏二部图与奇圈上仍有自然动机：二部图 chi=2 且 omega=2、nu≥1，右侧有余量；奇圈 chi=3、omega=2、nu=(n-1)/2，右侧足够。改用 sparse 策略重点检验星形、二部图与奇圈，避免与既有 color 策略验证重复。",
+        "expected": "预期在星形、二部图和奇圈上成立；易失效图族为含大团但匹配数小的联图或稠密图，此时 omega+nu 可能不足以覆盖 chi。",
+        "feedback": "仅将已通过有限检验视为候选；若出现反例，优先检查是否由大团小匹配的联图导致，并据此考虑改为 chi≤omega+alpha 或加入 Delta 的修正。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+nu,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 33,
+      "tokens_counted": 52817
+    },
+    {
+      "step": 40,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "Delta",
+          "direction": "ge",
+          "predictors": [
+            "omega",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "dense"
+        },
+        "reason": "最大度至少受团数约束：每个团贡献一个度至少为 omega-1 的顶点；同时谱半径 rho 对最大度有下界趋势，故尝试 Delta ≥ a*omega + b*rho。该式与 fresh_forms 中 Delta ge [+omega,+rho] 一致，且避开已重复的 chi 形式。",
+        "expected": "预期在含大团且谱半径较大的稠密图上较紧；易在星形、二部图或最大度由少数高叶顶点造成而 omega 较小的稀疏图上失效。",
+        "feedback": "用 dense 策略优先检验团和孤点、联图；若出现 Delta 小于右端，则记录反例并考虑去掉 omega 或改为 Delta 与 rho 的单变量下界；pending_examples 仅作待复核，不作反例。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "Delta ge [+omega,+rho]",
+        "eq": {
+          "target": "Delta",
+          "direction": "ge",
+          "coef": {
+            "omega": 0.0,
+            "rho": 1.0000000000000022
+          },
+          "b": -0.0
+        },
+        "formula": "Delta >= rho",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 142,
+          "max_violation": 1.865174681370263e-14
+        },
+        "mean_slack": 1.341125759179956,
+        "inactive": [
+          "omega"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 34,
+      "tokens_counted": 54589
+    },
+    {
+      "step": 41,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "n",
+          "direction": "ge",
+          "predictors": [
+            "Delta",
+            "nu"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 3 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "n ge [+Delta,+nu]",
+        "eq": {
+          "target": "n",
+          "direction": "ge",
+          "coef": {
+            "Delta": -0.0,
+            "nu": 2.0
+          },
+          "b": -0.0
+        },
+        "formula": "n >= 2nu",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 10521,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.4070451536990734,
+        "inactive": [
+          "Delta"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 34,
+      "tokens_counted": 54589
+    },
+    {
+      "step": 42,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "omega",
+          "direction": "le",
+          "predictors": [
+            "chi",
+            "m"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "团数不超过色数，且色数受边数控制；用 chi 与 m 共同刻画 omega 的上界，可检验色数-团数强相关下的紧致性，并避免已试的 chi+rho 形式。",
+        "expected": "预期在奇圈、Mycielski 图等色数高而团数小的图族上较松；在稠密团图或联图上可能接近边界。",
+        "feedback": "已有实验显示 omega 与 chi 强相关（0.951），且 chi 与 m 相关；本轮用 chi 和 m 的线性上界检验团数是否受色数与边数共同约束。若出现反例，优先检查高色数低团数图族，并考虑修正符号或加入 Delta。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "omega le [+chi,+m]",
+        "eq": {
+          "target": "omega",
+          "direction": "le",
+          "coef": {
+            "chi": 1.0,
+            "m": 0.0
+          },
+          "b": -0.0
+        },
+        "formula": "omega <= chi",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 13014,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.04294749227827622,
+        "inactive": [
+          "m"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 35,
+      "tokens_counted": 56391
+    },
+    {
+      "step": 43,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "rho",
+          "direction": "le",
+          "predictors": [
+            "chi",
+            "m"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "邻接谱半径受色数与边数共同约束：chi控制图的分层复杂度，m控制总边数；对奇圈、联图和Mycielski构造，rho通常随chi和m增长，因此尝试线性上界。",
+        "expected": "预期对稀疏二部图较松、对稠密高色图较紧；易失效图族可能是带少量高连接顶点的稀疏图或星形图。",
+        "feedback": "已有强相关显示m与rho、chi与rho均较高；但round34曾推翻rho的下界形式，故本轮改用上界并保留chi、m两项，避免重复近期rho le [+Delta,+m]与rho ge [+Delta,+m]。"
+      },
+      "outcome": {
+        "kind": "survived",
+        "form": "rho le [+chi,+m]",
+        "eq": {
+          "target": "rho",
+          "direction": "le",
+          "coef": {
+            "chi": 0.21428205588914354,
+            "m": 0.15799926737987255
+          },
+          "b": 1.461162623774099
+        },
+        "formula": "rho <= 0.21428206chi + 0.15799927m + 1.4611626",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 8,
+          "max_violation": 1.7763568394002505e-15
+        },
+        "mean_slack": 0.5676743833324455,
+        "inactive": [],
+        "tested": 52,
+        "validation": {
+          "count": 10279,
+          "violations": 0,
+          "tight": 0,
+          "max_violation": -0.1990805845042427
+        },
+        "holdout": {
+          "count": 3933,
+          "violations": 0,
+          "tight": 0,
+          "max_violation": -0.31109388637558366
+        }
+      },
+      "status": "survived",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 36,
+      "tokens_counted": 58083
+    },
+    {
+      "step": 44,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "首轮从色数与团数关系出发：一般有 chi >= omega，而独立数 alpha 越大通常限制团结构、使色数不必远离团数；因此检验上界 chi <= a*omega - b*alpha + c 是否在奇圈、联图和 Mycielski 图上成立。该形式不同于近期已试的 chi <= omega+nu、chi <= -alpha+omega+rho 等组合。",
+        "expected": "预期在完美图或近完美图上较紧；易在 Mycielski 图、奇圈联图或高 alpha 但色数仍较高的图族失效。",
+        "feedback": "仅将已评估结果视为有限检验；pending 样本不作反例。若出现反例，下一轮将优先 repair，保留 chi 与 le 方向，并根据反例调整 omega、alpha 的符号或加入 rho 等预测项。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [-alpha,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 37,
+      "tokens_counted": 59841
+    },
+    {
+      "step": 45,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "dense"
+        },
+        "reason": "色数受团数下界约束，同时独立集越大往往允许更少颜色；在团与孤点构成的稠密图中，chi 接近 omega，而 alpha 增大时 chi 相对 omega 的超出量应受控。用 chi ≤ a·omega - b·alpha + c 检验团数主导、独立数修正的线性上界。",
+        "expected": "预期对团加孤点图较紧；易在奇圈、Mycielski 图或高色数低团数图上失效。",
+        "feedback": "round 44 的 chi≤omega-alpha 被判为重复；本轮改换符号为 +omega,-alpha，并采用 dense 策略，避免与近期形式重复。若出现反例，优先检查高色数低团数图族。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [-alpha,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 38,
+      "tokens_counted": 61577
+    },
+    {
+      "step": 46,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "nu",
+          "direction": "ge",
+          "predictors": [
+            "m",
+            "n"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "sparse"
+        },
+        "reason": "匹配数下界可由边数与顶点数共同刻画：在稀疏图（星形、二部图）中，m 越大通常可提供更多匹配边，而 n 增大则可能因孤点稀释匹配比例；采用 nu ≥ a m + b n 形式检验是否存在正线性下界，符合匹配覆盖与顶点数之间的基本权衡。",
+        "expected": "预期在星形、二部图等稀疏图上较紧；若存在大量孤点或高度集中边，则可能失效。",
+        "feedback": "此前 nu 仅作为预测项出现，尚未直接检验其线性下界；本轮避开已重复的 chi/omega 与 rho 形式，利用稀疏策略检验 nu 对 m、n 的正系数下界。"
+      },
+      "outcome": {
+        "kind": "refuted",
+        "form": "nu ge [+m,+n]",
+        "eq": {
+          "target": "nu",
+          "direction": "ge",
+          "coef": {
+            "m": 0.14285714285714282,
+            "n": 0.0
+          },
+          "b": -0.0
+        },
+        "formula": "nu >= 0.14285714m",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 12,
+          "max_violation": 0.0
+        },
+        "mean_slack": 1.7942974807219554,
+        "inactive": [
+          "n"
+        ],
+        "counterexample": {
+          "source": "bank",
+          "edges": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              6
+            ],
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "inv": {
+            "n": 9,
+            "m": 8,
+            "Delta": 8,
+            "delta": 1,
+            "alpha": 8,
+            "omega": 2,
+            "chi": 2,
+            "nu": 1,
+            "rho": 2.8284271247461903
+          },
+          "lhs": 1,
+          "rhs": 1.1428571428571426,
+          "violation": 0.14285714285714257
+        }
+      },
+      "status": "refuted",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 39,
+      "tokens_counted": 63325
+    },
+    {
+      "step": 47,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数至少为团数，且邻接谱半径随图复杂度和奇圈结构增长；用 chi ≤ a·omega + b·rho + c 捕捉团数下界之外的谱半径修正，避免仅用 omega 与 alpha 的重复形式。",
+        "expected": "预期在奇圈、联图和 Mycielski 图上检验；若谱半径不能充分约束色数，可能在稀疏高色数图或二部图附近失效。",
+        "feedback": "已有 chi≤omega+rho 形式已试过；本轮改变为线性组合并保留正号，若被反例推翻，将依据反例的 omega、rho 与 chi 差距调整符号或改用 m 作为预测项。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+omega,+rho]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 40,
+      "tokens_counted": 65096
+    },
+    {
+      "step": 48,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "n"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数至少为团数，且对任意n阶简单图有chi≤n；用omega+n作上界可检验“团数主导、顶点数补足”的线性包络，避免已试的omega+rho、omega+alpha等组合。",
+        "expected": "预期对奇圈、Mycielski图等omega小但chi较大的图族较紧；易在稀疏二部图或大团加孤点图上因n项过宽而失效。",
+        "feedback": "已有chi≤omega+rho等上界及chi≥omega+rho下界均被检验；本轮改用n作补足项，若被反例推翻，可据反例中chi与omega、n的差距修正系数或换用Delta。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "chi le [+n,+omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "n": -0.0,
+            "omega": 1.0
+          },
+          "b": 1.0
+        },
+        "formula": "chi <= omega + 1",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 584,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9570525077217238,
+        "inactive": [
+          "n"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 41,
+      "tokens_counted": 66852
+    },
+    {
+      "step": 49,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "Delta",
+          "direction": "le",
+          "predictors": [
+            "chi",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "最大度受色数与邻接谱半径共同约束：chi 控制团块与着色结构，rho 控制全局扩张；在奇圈、联图和 Mycielski 构造中二者能共同限制 Delta，且该形式未在近期出现。",
+        "expected": "预期对稀疏高色数图较紧；易在星形或含孤立点的高 Delta 低 chi 图上失效。",
+        "feedback": "若被反例推翻，优先保留 Delta≤chi+rho 的方向，改为加入 m 或调整符号；pending_examples 不作为反例，仅用于后续复核。"
+      },
+      "outcome": {
+        "kind": "degenerate",
+        "detail": "求解失败或所有变量系数为零"
+      },
+      "status": "degenerate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 42,
+      "tokens_counted": 68613
+    },
+    {
+      "step": 50,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "delta",
+          "direction": "ge",
+          "predictors": [
+            "alpha",
+            "m"
+          ],
+          "signs": [
+            -1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 3 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "degenerate",
+        "detail": "求解失败或所有变量系数为零"
+      },
+      "status": "degenerate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 42,
+      "tokens_counted": 68613
+    },
+    {
+      "step": 51,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "omega",
+          "direction": "ge",
+          "predictors": [
+            "chi",
+            "m"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "团数下界与色数正相关；在固定色数下，边数越多通常越可能形成大团，但边数过多也可能来自多部结构，因此用负号检验 m 对 omega 的补偿性下界，避免简单重复 omega≥chi。",
+        "expected": "预期在 Mycielski 图、奇圈联图等色数高而团数小的图族上易失效；若拟合出正截距或负 m 系数，可刻画 chi 与 omega 的差距随边数增长。",
+        "feedback": "已有 omega 与 chi 强相关（0.951），但 omega≥chi 的简单形式已多次出现；本轮引入 m 的负系数以区分高色数稀疏图与稠密图。若被反例推翻，优先检查 Mycielski 图或联图反例，并据此调整 m 的符号或改用 rho。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "omega ge [+chi,-m]",
+        "eq": {
+          "target": "omega",
+          "direction": "ge",
+          "coef": {
+            "chi": 1.0,
+            "m": 0.0
+          },
+          "b": -1.0
+        },
+        "formula": "omega >= chi - 1",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 584,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9570525077217238,
+        "inactive": [
+          "m"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 43,
+      "tokens_counted": 70440
+    },
+    {
+      "step": 52,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "nu",
+          "direction": "le",
+          "predictors": [
+            "delta",
+            "n"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "sparse"
+        },
+        "reason": "最大匹配数受最小度与顶点数共同约束：在星形、二部图等稀疏图中，低最小度会限制匹配规模，而 n 给出上界尺度；采用 nu ≤ a·delta + b·n + c 可检验匹配数与局部最小度及全局规模之间的线性权衡。",
+        "expected": "预期在星形、路径和低最小度二部图上较紧；在完全图或高最小度稠密图上可能因 delta 项过大而失效。",
+        "feedback": "若被反例推翻，优先保留 nu 与 le，改用 m 或 rho 替代 delta，并依据反例中最小度与匹配数的偏离方向调整符号；pending 样本仅作待复核，不作反例。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "nu le [+delta,+n]",
+        "eq": {
+          "target": "nu",
+          "direction": "le",
+          "coef": {
+            "delta": -0.0,
+            "n": 0.5
+          },
+          "b": -0.0
+        },
+        "formula": "nu <= 0.5n",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 10521,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.2035225768495367,
+        "inactive": [
+          "delta"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 44,
+      "tokens_counted": 72153
+    },
+    {
+      "step": 53,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "n",
+          "direction": "le",
+          "predictors": [
+            "nu",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 6 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "degenerate",
+        "detail": "求解失败或所有变量系数为零"
+      },
+      "status": "degenerate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 44,
+      "tokens_counted": 72153
+    },
+    {
+      "step": 54,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "m",
+            "omega"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数上界常由边数与团数共同控制：更多边允许更高色数，而较大团数意味着部分边可集中在团内，从而削弱边数对色数的推动；用正 m 与负 omega 构造线性上界，检验是否比单纯 chi≤m 或 chi≤n 更紧。",
+        "expected": "预期对奇圈、联图及 Mycielski 图给出较紧上界；易在稀疏高色数图或团数接近色数而边数偏大的图上失效。",
+        "feedback": "参考已评估的 chi 结果及 strong_correlations 中 m-chi、omega-chi 的相关性；若被反例推翻，优先保留 chi≤线性式方向，并依据反例调整 omega 符号或改用 n 替代 m。"
+      },
+      "outcome": {
+        "kind": "survived",
+        "form": "chi le [+m,-omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "m": 0.1999999999999999,
+            "omega": -0.0
+          },
+          "b": 3.000000000000001
+        },
+        "formula": "chi <= 0.2m + 3",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 7,
+          "max_violation": 0.0
+        },
+        "mean_slack": 2.1787174584497717,
+        "inactive": [
+          "omega"
+        ],
+        "tested": 52,
+        "validation": {
+          "count": 10279,
+          "violations": 0,
+          "tight": 0,
+          "max_violation": -0.5999999999999996
+        },
+        "holdout": {
+          "count": 3933,
+          "violations": 0,
+          "tight": 0,
+          "max_violation": -1.0
+        }
+      },
+      "status": "survived",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 45,
+      "tokens_counted": 73883
+    },
+    {
+      "step": 55,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "n"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数至少为团数，且由 Brooks/贪心界可知 chi 受 n 与团结构共同约束；取 chi ≤ a·omega - b·n + c 试图刻画团数越大允许色数越高、但顶点数增加时相对色数受限制的权衡。",
+        "expected": "预期在奇圈、联图与 Mycielski 图上检验；易失效图族可能是高色数但小团数且顶点数适中的 Mycielski 图，或完全图附近。",
+        "feedback": "round 54 的 chi ≤ 0.2m+3 仍为 pending，不能当反例；本轮不重复该形式。若新式被反例推翻，下一轮可保留目标与方向，改用 m 或 rho 作为预测项并依据反例图族修正符号。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [-n,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 46,
+      "tokens_counted": 75598
+    },
+    {
+      "step": 56,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "n"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数受团数与顶点数共同约束：chi≤omega+(n-omega)的平凡界可由线性形式 omega+n 拟合，且在奇圈、联图与Mycielski图上检验其紧性；相比已试的 chi≤n+omega 与 chi≤m-omega，此式保留团数正贡献并允许顶点数正贡献。",
+        "expected": "预期对团数接近色数的图较松，对Mycielski图或稀疏奇圈可能紧；易失效于高色数但团数小且n不大的图。",
+        "feedback": "round54的 chi≤0.2m+3 仍为pending，不作为反例；round55的 chi≤n+omega 为重复/等价，故改用同向但符号组合不同的 chi≤omega+n，并采用color策略检验奇圈、联图和Mycielski图。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+n,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 47,
+      "tokens_counted": 77315
+    },
+    {
+      "step": 57,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "m",
+            "omega"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数受边数与团数共同约束：每增加一条边至多使色数增加1，而团数给出下界；在奇圈、联图和Mycielski构造中，边数增长常快于色数，团数也提供额外上界信息。此前同目标同预测项但团数取负号的形式已拟合出 chi≤0.2m+3 且待复核；改用团数正号可检验“边数与团数共同上界”是否比单独边数上界更紧，并避免与已试的 chi≤[+m,-omega] 形式重复。",
+        "expected": "预期在稀疏高色数图（如Mycielski图）上较易失效；在联图与奇圈族中可能给出较紧的线性上界。",
+        "feedback": "仅将已通过有限检验的 chi≤0.2m+3 作为参考，不视为反例；若新式被推翻，应记录反例图并优先保留目标与方向，改为调整预测项或符号。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "chi le [+m,+omega]",
+        "eq": {
+          "target": "chi",
+          "direction": "le",
+          "coef": {
+            "m": -0.0,
+            "omega": 1.0
+          },
+          "b": 1.0
+        },
+        "formula": "chi <= omega + 1",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 584,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.9570525077217238,
+        "inactive": [
+          "m"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 48,
+      "tokens_counted": 79093
+    },
+    {
+      "step": 58,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "delta",
+          "direction": "le",
+          "predictors": [
+            "m",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 3 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "dominated",
+        "form": "delta le [+m,+rho]",
+        "eq": {
+          "target": "delta",
+          "direction": "le",
+          "coef": {
+            "m": -0.0,
+            "rho": 1.0
+          },
+          "b": -0.0
+        },
+        "formula": "delta <= rho",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 48,
+          "max_violation": 2.6645352591003757e-15
+        },
+        "mean_slack": 2.0641544290830156,
+        "inactive": [
+          "m"
+        ],
+        "detail": "发现集上受以下界支配：delta <= 2m/n（平均度）"
+      },
+      "status": "dominated",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 48,
+      "tokens_counted": 79093
+    },
+    {
+      "step": 59,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "Delta",
+          "direction": "ge",
+          "predictors": [
+            "chi",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数 chi 与邻接谱半径 rho 均随图结构复杂度上升；对奇圈、联图和 Mycielski 构造，增大色数通常伴随最大度或谱半径增大，因此尝试 Delta 由 chi 与 rho 的正线性组合下界。",
+        "expected": "预期在奇圈、联图及 Mycielski 图上较紧；在星形图、二部图或高谱半径低最大度图族上可能失效。",
+        "feedback": "已有 chi 相关拟合多集中于上界且 omega 与 chi 强相关；本轮改用 Delta 下界并引入 rho，避开近期重复形式；若被反例推翻，将依据反例的 Delta、chi、rho 关系调整符号或预测项。"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "Delta ge [+chi,+rho]",
+        "eq": {
+          "target": "Delta",
+          "direction": "ge",
+          "coef": {
+            "chi": 0.0,
+            "rho": 0.9999999999999983
+          },
+          "b": -0.0
+        },
+        "formula": "Delta >= rho",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 142,
+          "max_violation": 0.0
+        },
+        "mean_slack": 1.3411257591799708,
+        "inactive": [
+          "chi"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 49,
+      "tokens_counted": 80843
+    },
+    {
+      "step": 60,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "alpha"
+          ],
+          "signs": [
+            1,
+            -1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数受团数下界约束，而独立数越大通常允许更少的颜色；在奇圈、联图和 Mycielski 构造中，omega 与 alpha 的此消彼长会影响 chi，因此检验 chi ≤ a*omega - b*alpha + c 的线性边界。",
+        "expected": "预期在完全图、奇圈和 Mycielski 图上较紧；在无三角形高色数图或独立数接近 n 的稀疏图上可能失效。",
+        "feedback": "已有 chi 与 omega 的强相关及多次等价/重复结果提示需引入独立数打破共线性；本轮避开 recent_forms 中 chi 与 omega、n、m、nu 的组合，并用 color 策略集中检验奇圈、联图和 Mycielski 图。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [-alpha,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 50,
+      "tokens_counted": 82599
+    },
+    {
+      "step": 61,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "n",
+          "direction": "ge",
+          "predictors": [
+            "nu",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 6 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "equivalent",
+        "form": "n ge [+nu,+rho]",
+        "eq": {
+          "target": "n",
+          "direction": "ge",
+          "coef": {
+            "nu": 2.0,
+            "rho": -0.0
+          },
+          "b": -0.0
+        },
+        "formula": "n >= 2nu",
+        "discovery": {
+          "count": 13598,
+          "violations": 0,
+          "tight": 10521,
+          "max_violation": 0.0
+        },
+        "mean_slack": 0.4070451536990734,
+        "inactive": [
+          "rho"
+        ],
+        "detail": "与已拟合关系数值等价"
+      },
+      "status": "equivalent",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 50,
+      "tokens_counted": 82599
+    },
+    {
+      "step": 62,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "alpha",
+          "direction": "ge",
+          "predictors": [
+            "delta",
+            "m"
+          ],
+          "signs": [
+            -1,
+            -1
+          ],
+          "strategy": "sparse"
+        },
+        "reason": "独立数在稀疏图中通常较大；最小度与边数越大，可用于独立集的顶点越受限制，因此尝试 alpha ≥ a - b·delta - c·m 的线性下界，属于 fresh_forms 中 alpha ge [-delta,-m] 的未试方向。",
+        "expected": "预期在星形、二部图等稀疏图上较紧；在含高最小度或较多边的图上可能失效。",
+        "feedback": "已有 pending 的 alpha 下界尚未复核，不作为反例；若本轮被反例推翻，下一轮可保留目标与方向，改用 n 或 Delta 等预测项修正。"
+      },
+      "outcome": {
+        "kind": "degenerate",
+        "detail": "求解失败或所有变量系数为零"
+      },
+      "status": "degenerate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 51,
+      "tokens_counted": 84347
+    },
+    {
+      "step": 63,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "args": {
+          "target": "chi",
+          "direction": "le",
+          "predictors": [
+            "omega",
+            "n"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "color"
+        },
+        "reason": "色数受团数与顶点数共同控制：奇圈给出 chi=3、omega=2，而 Mycielski 构造在保持 omega 较小的情况下增大 chi，因此用 chi ≤ a·omega + b·n + c 检验团数之外由顶点规模带来的色数上界；n 项可吸收奇圈和 Mycielski 图相对团数的额外色数。",
+        "expected": "预期在奇圈、联图和 Mycielski 图上较紧；在团和孤点组成的稠密图上可能因 n 项过大而偏松，在稀疏二部图上可能退化。",
+        "feedback": "已有 chi 目标被评估14次，且 omega 与 chi 强相关；本轮避开近期已试的 chi≤[omega,alpha]、chi≤[n,omega]、chi≤[m,±omega] 形式，改用 omega 与 n 的正向组合，并采用 color 策略集中检验奇圈、联图和 Mycielski 构造。"
+      },
+      "outcome": {
+        "kind": "duplicate",
+        "detail": "chi le [+n,+omega]"
+      },
+      "status": "duplicate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 52,
+      "tokens_counted": 86148
+    },
+    {
+      "step": 64,
+      "task": "inequalities",
+      "decision": {
+        "action": "propose",
+        "origin": "rule",
+        "args": {
+          "target": "delta",
+          "direction": "ge",
+          "predictors": [
+            "m",
+            "rho"
+          ],
+          "signs": [
+            1,
+            1
+          ],
+          "strategy": "random"
+        },
+        "feedback": "连续 9 轮未产生新反例或待复核候选",
+        "reason": "按目标覆盖次数与秩相关选择未尝试的形式",
+        "expected": "用另一组变量检验边界，相关性不保证不等式成立"
+      },
+      "outcome": {
+        "kind": "degenerate",
+        "detail": "求解失败或所有变量系数为零"
+      },
+      "status": "degenerate",
+      "parent": null,
+      "source": "run",
+      "model": "DeepSeek-V4.1-Flash",
+      "calls_so_far": 52,
+      "tokens_counted": 86148
+    }
+  ]
+}

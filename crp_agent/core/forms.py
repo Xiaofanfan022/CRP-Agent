@@ -2,18 +2,17 @@
 
 一条候选猜想写成
 
-        sum_j a_j * sigma_j * f_j(G) + b   <=   t(G)          (direction = "le")
-        sum_j a_j * sigma_j * f_j(G) + b   >=   t(G)          (direction = "ge")
+        t(G) <= sum_j a_j * sigma_j * f_j(G) + b          (direction = "le")
+        t(G) >= sum_j a_j * sigma_j * f_j(G) + b          (direction = "ge")
 
 其中 t 是目标不变量，S = {f_j} 是参与的不变量集合，sigma_j ∈ {+1,-1}
 是符号，a_j >= 0 与 b 由线性规划确定，不由大语言模型给出。
 
 求解分两步
 ----------
-LP-A（强度）：在全部约束成立的条件下，把界推到最紧。
-    direction = "le" 时最小化 b，direction = "ge" 时最大化 b。
-LP-B（贴合）：固定 b 为最优值，最小化总松弛量，
-    使不等式在尽可能多的图上取等。
+LP-A：在全部约束成立的条件下，最小化平均松弛量。
+LP-B：保持第一阶段目标值，le 时最小化 b，ge 时最大化 b。
+    若第二阶段求解失败，使用第一阶段的解。
 
 两步都是标准线性规划，用 scipy.optimize.linprog 求解。
 """
