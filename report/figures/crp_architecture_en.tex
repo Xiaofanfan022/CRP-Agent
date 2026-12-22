@@ -1,0 +1,115 @@
+% !TeX program = xelatex
+% Standalone vector figure. Each TikZ coordinate unit is 0.5 bp.
+\documentclass{article}
+\usepackage[paperwidth=780bp,paperheight=448bp,margin=0pt]{geometry}
+\usepackage{fontspec,amsmath,amssymb,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{Latin Modern Mono}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\definecolor{ink}{HTML}{152C42}
+\definecolor{muted}{HTML}{43586C}
+\definecolor{blue}{HTML}{204F78}
+\definecolor{navy}{HTML}{153E61}
+\definecolor{pale}{HTML}{E9F1F8}
+\definecolor{edge}{HTML}{7691AB}
+\definecolor{ruleline}{HTML}{BED0DD}
+\definecolor{sea}{HTML}{006F69}
+\definecolor{mint}{HTML}{E9F6F3}
+\definecolor{soft}{HTML}{F4F9F8}
+\definecolor{rust}{HTML}{9B481D}
+\definecolor{sand}{HTML}{FFF7EC}
+\definecolor{ochre}{HTML}{B2602C}
+\newcommand{\fs}[1]{\fontsize{#1bp}{16bp}\selectfont}
+\newcommand{\txt}[4]{\node[anchor=west,text=#3] at (#1,#2) {#4};}
+\newcommand{\cen}[4]{\node[text=#3] at (#1,#2) {#4};}
+\newcommand{\rt}[4]{\node[anchor=east,text=#3] at (#1,#2) {#4};}
+\newcommand{\tagset}[3]{
+ \fill[sea] (#1,#2) circle[radius=19];
+ \cen{#1}{#2}{white}{\fs{12.8}\bfseries #3}}
+\newcommand{\boxnode}[5]{
+ \begin{scope}[shift={(#1,#2)}]
+ \draw[fill=pale!62,draw=blue!60,rounded corners=5bp,line width=1bp] (0,0) rectangle(400,176);
+ \fill[navy] (39,41) circle[radius=21];
+ \cen{39}{41}{white}{\fs{14}\bfseries #3}
+ \txt{77}{40}{navy}{\fs{16}\bfseries #4}
+ \rt{378}{41}{blue}{\fs{12.6}\ttfamily #5}
+ \end{scope}}
+\begin{document}\null
+\begin{tikzpicture}[remember picture,overlay]
+\begin{scope}[shift={(current page.north west)},x=.5bp,y=-.5bp,
+ every node/.style={inner sep=0pt,outer sep=0pt,text=ink,font=\fs{11.65}},
+ flow/.style={draw=navy,line width=1.65bp,-{Stealth[length=6bp,width=5.6bp]}},
+ feed/.style={draw=rust,dash pattern=on 5bp off 3bp,line width=1.65bp,-{Stealth[length=6bp,width=5.6bp]}},
+ data/.style={draw=sea,line width=1.45bp,-{Stealth[length=6bp,width=5bp]}}]
+\txt{28}{38}{sea}{\fs{17}\bfseries (a) \ Graph dataset}
+\rt{1530}{38}{muted}{\fs{13}Finite simple undirected graphs\quad $|V|\geq1$}
+\draw[sea!65,line width=.8bp] (28,73)--(1532,73);
+\begin{scope}[shift={(84,166)}]
+\foreach \i in {0,...,4}{\coordinate (v\i) at ({53*sin(72*\i)},{-53*cos(72*\i)});}
+\draw[sea,line width=1.8bp] (v0)--(v1)--(v2)--(v3)--(v4)--cycle;
+\foreach \i in {0,...,4}{\filldraw[draw=white,fill=sea,line width=1bp] (v\i) circle[radius=9.5];}
+\end{scope}
+\txt{170}{137}{ink}{\fs{12.1}\bfseries All, orders 1--8}
+\txt{170}{192}{ink}{\fs{12.1}\bfseries Sample, 9--12}
+\draw[data] (402,165)--(505,165);
+\cen{453}{132}{sea}{\fs{10.4}Deduplicate}
+\cen{709}{133}{ink}{\fs{14.3}\bfseries Compute 9 invariants}
+\cen{709}{191}{ink}{\fs{15.5}$(n,m,\Delta,\delta,\alpha,\omega,\chi,\nu,\rho)$}
+\draw[data] (905,165)--(1059,165);
+\cen{982}{132}{sea}{\fs{10.9}Split by order}
+\foreach \yy/\code/\namex/\range/\quantity in {112/D/Discovery/{1--8}/{13,598},165/V/Validation/{9--11}/{10,279},218/T/Holdout/{12}/{3,933}}{
+ \tagset{1112}{\yy}{\code}
+ \txt{1145}{\yy}{ink}{\fs{12.4}\bfseries \namex}
+ \cen{1362}{\yy}{muted}{\fs{12.7}\range}
+ \rt{1524}{\yy}{ink}{\fs{13.8}\quantity}}
+\txt{28}{297}{navy}{\fs{17}\bfseries (b) \ CRP-Agent research loop}
+\txt{553}{297}{muted}{\fs{13.5}LangGraph}
+\draw[flow] (954,296)--(1028,296);
+\txt{1050}{296}{ink}{\fs{12.3}Control flow}
+\draw[feed] (1245,296)--(1319,296);
+\txt{1341}{296}{rust}{\fs{12.3}Feedback}
+\draw[navy!65,line width=.8bp] (28,332)--(1532,332);
+\boxnode{28}{368}{1}{Propose}{propose}
+\boxnode{580}{368}{2}{Fit and filter}{fit}
+\boxnode{1132}{368}{3}{Test}{check}
+\boxnode{580}{690}{4}{Review}{review}
+\boxnode{1132}{690}{5}{Finalize}{finalize}
+\tagset{68}{466}{D}
+\txt{106}{466}{ink}{LLM uses rank correlations}
+\txt{52}{513}{ink}{Try new forms if progress stalls}
+\tagset{620}{466}{D}
+\txt{658}{466}{ink}{Two-stage linear program}
+\txt{604}{513}{ink}{Filter repeats and weak bounds}
+\txt{1156}{466}{ink}{Test stored and new graphs}
+\tagset{1172}{513}{V}
+\txt{1210}{513}{ink}{Recheck any violations}
+\txt{604}{788}{ink}{Log results and new witnesses}
+\txt{604}{835}{ink}{Update the stall counter}
+\tagset{1172}{788}{T}
+\txt{1210}{788}{ink}{Test pending candidates}
+\txt{1156}{835}{ink}{Save final verdicts and stop}
+\fill[sand,rounded corners=5bp] (28,690) rectangle(428,866);
+\draw[rust,line width=2.3bp] (31,692)--(31,864);
+\txt{54}{731}{rust}{\fs{15.6}\bfseries Memory}
+\rt{407}{731}{rust}{\fs{12}\ttfamily State + SQLite}
+\txt{54}{788}{ink}{Recent observations and history}
+\txt{54}{835}{ink}{Forms, formulas and witnesses}
+\draw[flow] (428,459)--(578,459);
+\cen{504}{426}{navy}{\fs{12.8}Form}
+\draw[flow] (980,459)--(1130,459);
+\cen{1056}{426}{navy}{\fs{11.6}Pass}
+\draw[flow] (683,544)--(683,688);
+\rt{653}{614}{navy}{\fs{11.6}Rejected}
+\draw[flow,rounded corners=6bp] (1332,544)--(1332,619)--(878,619)--(878,688);
+\cen{1105}{588}{navy}{\fs{12.8}Refuted or pending}
+\draw[flow] (980,778)--(1130,778);
+\cen{1056}{745}{navy}{\fs{12.8}Stop}
+\draw[feed] (580,778)--(430,778);
+\cen{504}{745}{rust}{\fs{12.8}Repeat}
+\draw[feed] (228,690)--(228,546);
+\txt{255}{614}{rust}{\fs{11.6}Revise}
+\end{scope}
+\end{tikzpicture}
+\end{document}

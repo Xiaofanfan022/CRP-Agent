@@ -23,7 +23,7 @@ This is why the verifier tests both stored counterexamples and fresh graphs afte
 
 ## How the agent works
 
-![Dataset construction, LangGraph nodes and feedback paths](report/figures/crp_architecture.png)
+![Dataset construction, LangGraph nodes and feedback paths](report/figures/crp_architecture_en.png)
 
 1. **Propose.** The [planner](crp_agent/agent_v2/planner.py) receives recent observations and a [summary of past evidence](crp_agent/agent_v2/memory.py). After a refutation it may revise the bound while keeping the same target and direction.
 2. **Fit.** The [solver](crp_agent/core/forms.py) minimizes average slack. Duplicate forms, equivalent formulas and bounds dominated on the discovery set skip testing.
