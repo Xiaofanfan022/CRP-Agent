@@ -85,4 +85,4 @@ CRP-Agent/
 └── assets/                  # Project cover
 ~~~
 
-The slides show the two checks separately. Of the 91 initial survivors, 28 failed the structural tests. The reports combine both checks and list the same 63 candidates.
+The expanded holdout ruled out 32 of 95 pending formulas. The slides and both reports list the same total of 63 retained candidates.
