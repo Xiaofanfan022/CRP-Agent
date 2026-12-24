@@ -128,7 +128,19 @@ class TestGraph(unittest.TestCase):
         check = stats["integer_checks"]["1"]
         self.assertEqual(check["scale"],2)
         self.assertEqual(check["status"],"checked")
-        self.assertEqual(check["stages"]["holdout"]["tight"],6)
+        self.assertEqual(check["stages"]["holdout"]["tight"],718)
+        self.assertEqual(self.steps()[0]["outcome"]["holdout"]["count"],24129)
+
+    def test_original_and_expanded_holdout(self):
+        from .inequalities import datasets, check_table
+        D,V,T = datasets()
+        old_d,old_v,old_t = datasets(False)
+        self.assertIs(D,old_d)
+        self.assertIs(V,old_v)
+        self.assertEqual((len(D),len(V),len(old_t),len(T)),(13598,10279,3933,24129))
+        eq = dict(target="chi",direction="le",coef={"n":.5,"alpha":-.5,"omega":.5},b=.5)
+        self.assertEqual(check_table(eq,old_t,"holdout")["tight"],6)
+        self.assertEqual(check_table(eq,T,"holdout")["tight"],718)
 
     def test_evidence_memory_past_window_and_guidance(self):
         self.cfg.update(tasks=["inequalities"],limit=8,calls=8,tokens=120000)

@@ -1,0 +1,169 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\newcommand{\name}[1]{\texttt{#1}}
+\pagestyle{plain}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\renewcommand\arraystretch{1.15}
+\raggedbottom
+\setcounter{secnumdepth}{3}
+\ctexset{
+  subsection={beforeskip=12pt,afterskip=6pt},
+  subsubsection={format=\normalsize\bfseries,beforeskip=9pt,afterskip=4pt}
+}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\definecolor{curveA}{HTML}{1E476C}
+\definecolor{curveB}{HTML}{007469}
+\definecolor{curveC}{HTML}{A24D24}
+\hypersetup{pdftitle={CRP-Agent 智能体运行与迭代结果记录}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries CRP-Agent 智能体运行与迭代结果记录}\\[6pt]
+图不变量不等式的发现与检验\\[4pt]
+{\small 人工智能与数学课程作业\quad 线性实验}
+\end{center}
+
+\section{实验任务与运行记录}
+本实验研究非空有限简单无向图，允许存在孤立点和多个连通分支。智能体从九个图不变量中选择一个目标，尝试用另外一至三个变量的线性组合及常数项给出上界或下界。模型提出变量、符号和反例搜索策略，程序拟合系数并检验。发现反例后，下一轮可以保留目标和方向，重新选择预测项。
+
+\subsection{一次迭代的计量单位}
+每次执行记录节点记为一轮。模型每轮至多提出一个形式，本地规则每批可尝试至多 12 个未试形式。一个形式由目标、方向及带符号的预测项确定，拟合得到系数后才形成数值公式。通过探索阶段检验的公式暂记为待复核，全部探索结束后集中检验。因此，轮数、模型调用数、已试形式数和最终保留数分别计量。
+
+\subsection{从功能调试到完整搜索}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lrrX@{}}
+\toprule
+记录 & 轮数 & 保留数 & 运行观察与后续处理\\
+\midrule
+调试 01 &8&0&出现 1 次无效动作。检查动作字段及允许修正的条件。\\
+调试 02 &6&1&第 4 轮得到 $2\chi\leq n-\alpha+\omega+1$，核对整数整理式与取等数。\\
+调试 03 &12&0&第 5 轮后因预算暂停，恢复后继续检验，复查历史信息是否连续。\\
+调试 04 &10&1&第 5 至 6 轮修正后保留，第 8 至 9 轮连续被反驳。\\
+常规探索 &64&4&末十轮没有新公式送检，触发停滞终止条件。\\
+完整探索 &1\,906&63&启用批量探索，遍历全部线性形式。保留数采用扩展复核结果。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+各次运行独立编号。前五行按当时的 12 阶留出表统计，不能与主实验直接累加。常规探索与完整探索的停止条件和预算不同，表中数量用于说明开发过程，不能据此比较算法优劣。
+
+下文仅分析最后一行。主实验调用 DeepSeek-V4.1-Flash 共 873 次，记录词元用量 1\,739\,266，另执行 1\,033 个本地批次。第 6 至 7 页按证明状态列出全部 63 条保留候选。
+\newpage
+
+\section{主实验的逐轮决策与反馈}
+\subsection{最初七轮的状态变化}
+每轮依次记录提议、计算结果及判定。后续提议可以读取近期摘要和检索到的历史信息，留出判定不进入探索期间的记忆。
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}clXr@{}}
+\toprule
+轮次 & 来源与动作 & 观测及下一步依据 & 连续停滞\\
+\midrule
+1 & 模型提议 & $\chi\geq\omega$ 与基本界相同，未送检。&1\\
+2 & 模型提议 & 边数上界在星图上失效，保存第一张反例。&0\\
+3 & 模型修正 & 加入顶点数后通过原星图，完全二部图推翻新式。&0\\
+4 & 模型提议 & 最大度上界未得到可用公式。&1\\
+5 & 模型提议 & $\Delta\geq\nu/4$ 在发现集上受基本界支配。&2\\
+6 & 本地提议 & $\delta\leq\omega+2$ 通过 53 张构造图，验证集有 15 条违反记录。&0\\
+7 & 模型修正 & 改变色数项符号后系数仍为零，拟合式与上一轮相同。&1\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+停滞计数衡量连续未产生可送检新公式的轮数。第 6 轮虽然发现反例，仍然产生了新的检验信息，所以计数归零。第 7 轮改变了形式，但没有改变数值关系，因此不再调用反例检验工具。
+
+\subsection{第 2 至 3 轮的反例修正}
+第 2 轮模型预计稀疏图上的边数容易控制，选择稀疏图策略。程序在 13\,598 张发现图上拟合出
+\[
+m\leq -2\alpha+3\nu+19.
+\]
+实际检验首先在星图 $K_{1,8}$ 上发现反例。其独立数为 8，匹配数为 1，右侧为 6，实际有 8 条边。工具观测与模型预期不一致，下一轮模型加入顶点数 $n$，拟合式整理为
+\[
+7m\leq -21\alpha+27n+7\nu-6.
+\]
+原星图满足 $56\leq76$，但完全二部图 $K_{2,8}$ 有 16 条边、10 个顶点、独立数 8 和匹配数 2，左侧为 112，右侧仅为 110。修正排除了第一张反例，第二张图又否定了新式。两个事件分别保存，以便后续公式复用这两张反例。
+
+\newpage
+\section{探索进度与反馈效果}
+\subsection{由单次决策到批量遍历}
+常规探索在第 54 轮后连续出现四次形式重复、三次数值等价、两次退化或求解失败及一次受支配。完整探索在连续两轮没有新公式送检时启用本地批量提议，优先尝试尚未覆盖的形式。每批一旦产生可检验的公式即转入检验节点。
+
+\input{progress_chart.tex}
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+截至轮次 & 模型调用 & 已试形式 & 送检公式 & 待复核 & 事后保留\\
+\midrule
+100&77&137&44&11&9\\
+500&333&1\,285&182&47&34\\
+1\,000&583&3\,630&309&72&49\\
+1\,500&769&7\,013&404&88&58\\
+1\,767&871&8\,730&456&95&63\\
+1\,906&873&10\,368&456&95&63\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+末列按最终保留记录的提议轮次回溯，运行至对应轮次时尚未读取留出结果。第 1\,740 轮产生最后一条保留公式 $m\geq\Delta+\delta+\nu-2$。第 1\,767 轮最后一次送检后，程序仍需检查 1\,638 种形式才能确认覆盖完整。
+
+\subsection{模型与规则的贡献}
+模型提交 597 种新形式，60 条公式送检，12 条进入复核，10 条最终保留。本地规则提交 9\,771 种新形式，396 条送检，83 条进入复核，53 条最终保留。两者共享去重索引和反例库，先后次序影响可用形式。上述数据可追踪来源，不能独立估计模型的效率增益。
+
+\newpage
+\section{反例复用与修正结果}
+\subsection{检验工具的命中顺序}
+在进入检验的 456 条公式中，361 条在探索期间被推翻，95 条进入复核。每次检验在首次找到反例时停止，以下统计按首先检出违反的工具归类。
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lrX@{}}
+\toprule
+检出环节 & 条数 & 记录的含义\\
+\midrule
+历史反例库 &332&此前保存的图已足以否定新式，其中 253 次跨越目标变量。\\
+主动构造 &17&历史反例未命中，当前轮次生成的图推翻了公式。\\
+验证集 &12&前两步未命中，在 9 至 11 阶验证表中找到违反样本。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+例如，第 6 轮留下的 11 阶图有 40 条边，$\chi=\omega=3$、$\delta=7$、$\rho\approx7.292$。第 102 轮的谱半径上界在该图上约为 5.275，检验工具直接从反例库检出违反。第 103 轮模型引入边数，重新拟合的上界约为 8.424。新公式通过后续检验。这次修正依赖两条信息路径，长期保存的图用于重算，上一轮的失败摘要用于选择新的预测项。
+
+\subsection{84 次修正的去向}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{3.5cm}rX@{}}
+\toprule
+修正阶段 & 次数 & 判定依据\\
+\midrule
+重复已有形式 &39&没有形成可重新代入原反例的新数值公式。\\
+未消除原违反 &31&得到数值公式，但在原反例上仍有违反。\\
+消除违反后等价 &7&新式不再违反原图，却与已有公式等价。\\
+被其他图推翻 &5&通过原图后在后续检验中出现新的反例。\\
+通过最终复核 &2&第 50、103 轮的谱半径上界，均列入附录 B。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+例如，第 49 轮上界 $\rho\leq\nu+3$ 在一张 14 阶图上给出 10，而该图谱半径约为 11.014。第 50 轮加入边数、改变匹配数项的符号后，在同一张图上给出约 18.518。原反例不再违反，但新上界在该图上较宽松。修正是否排除反例与估计是否紧致，需要分别评价。
+
+\newpage
+\section{最终复核与结果归档}
+\subsection{从 95 条待复核公式到 63 条候选}
+原始记录使用 3\,933 张 12 阶抽样图，排除 4 条。首次运行后，项目选取 9 至 24 阶的团的不交并 7\,271 张、完全多部图 7\,239 张和锥图 5\,686 张。保持原始提议与拟合系数不变，将两部分共 24\,129 条记录作为扩展留出集，对全部 95 条公式重新检验，合计排除 32 条。新增图族在事后选定，复核结果不作为独立盲测。
+
+例如，第 81 轮的 $7\chi\leq6n+\delta+1$ 通过原留出集。八阶完全图与一个孤立点的不交并满足 $\chi=8$、$n=9$、$\delta=0$，左侧为 56，右侧为 55。该反例仅有 9 个顶点，说明覆盖不同结构与增加顶点数同样值得关注。
+
+\input{target_table.tex}
+
+按原提议的目标分组。63 条候选中，32 条整理式已有证明，31 条尚待判定。证明状态来自运行后的核对。附录沿用上表记号，$\rho$ 表示邻接矩阵的谱半径。
+
+\subsection{复现路径与文献}
+在仓库根目录执行 \texttt{python report/linear\_review.py --replay} 即可离线重放。原始事件和扩展复核清单均见 \href{https://github.com/Xiaofanfan022/CRP-Agent/tree/main/report/evidence}{\texttt{report/evidence/}}。原日志保留首次判定，最终分类见 \texttt{linear\_candidates.md}，反例见 \texttt{linear\_holdout\_failures.json}。
+
+{\small\noindent [1] Rabern, L. \href{https://arxiv.org/pdf/0707.1069\#page=4}{\textit{Coloring and the Lonely Graph}}, 2007, p.~4.\par
+\noindent [2] Wilf, H. S. \href{https://doi.org/10.1112/jlms/s1-42.1.330}{The eigenvalues of a graph and its chromatic number}. J. London Math. Soc., 1967, 42, 330--332.\par}
+\newpage
+\input{linear_appendices.tex}
+\end{document}

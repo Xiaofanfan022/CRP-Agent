@@ -1,4 +1,4 @@
-"""Reproduce the linear run statistics and post-run challenges without network calls."""
+"""Reproduce the linear run statistics and expanded holdout audit without network calls."""
 import argparse
 from collections import Counter
 import csv
@@ -11,56 +11,15 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(ROOT/".venv"/"crp-v2"), str(ROOT)]
-import networkx as nx
 from crp_agent.agent_v2 import exploration
 from crp_agent.agent_v2.audit import analyze
-from crp_agent.agent_v2.inequalities import (compute_all, values, EPS, datasets,
+from crp_agent.agent_v2.inequalities import (audit_event, values, EPS, datasets,
                                               verify, form_for)
 
-# Report appendix labels refer to explicit proofs of the simplified formulae.
+# Internal proof groups A-D use small rational coefficients. E uses exact decimals.
 PROOFS = {"A":[54,128,238,466,62,84,148,72,1740,216,106],"B":[20,210,256,272,290,528,157,415,279,846,1646,772,1415,1652],"C":[324,1186,463],"D":[52,115,16],"E":[411]}
 EVIDENCE = HERE / "evidence"
 TESTED = {"refuted", "survived", "holdout_failed"}
-
-
-def partitions(n, lo=1):
-    if n == 0:
-        yield ()
-    for k in range(lo,n+1):
-        for rest in partitions(n-k,k):
-            yield (k,)+rest
-
-
-def family_graphs():
-    for n in range(9,25):
-        for parts in partitions(n):
-            g = nx.disjoint_union_all([nx.complete_graph(k) for k in parts])
-            yield "union", parts, g
-            if len(parts) not in (1,n):
-                yield "multipartite", parts, nx.complement(g)
-        for parts in partitions(n-1):
-            if len(parts) in (1,n-1):
-                continue
-            g = nx.disjoint_union_all([nx.complete_graph(k) for k in parts])
-            g.add_edges_from((v,n-1) for v in range(n-1))
-            yield "cone", parts, g
-
-
-def stress(candidates):
-    examples, hits = {}, Counter()
-    counts = Counter()
-    for family, parts, g in family_graphs():
-        counts[family] += 1
-        edges = list(g.edges())
-        inv = compute_all(len(g),edges)
-        for step, out in candidates.items():
-            lhs,rhs,gap = values(out["eq"],inv)
-            if gap>EPS:
-                hits[step]+=1
-                if step not in examples:
-                    examples[step] = dict(family=family,parts=parts,graph=inv,edges=edges,
-                                          lhs=lhs,rhs=rhs,violation=gap)
-    return dict(graphs=sum(counts.values()),families=counts,hits=hits,examples=examples)
 
 
 def statistics(events):
@@ -116,25 +75,22 @@ def save_tables(events, stats, trace, result):
     def write(name, data):
         (EVIDENCE/name).write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n",encoding="utf8")
     write("linear_stats.json",stats)
-    write("linear_witnesses.json",result)
+    write("linear_holdout_failures.json",result)
     with (EVIDENCE/"linear_progress.csv").open("w",newline="",encoding="utf8") as f:
         w = csv.writer(f)
         w.writerow(["step","forms","calls","tested","pending_before_finalize"])
         w.writerows(trace)
     labels = {i:k for k,ids in PROOFS.items() for i in ids}
-    assert set(labels).isdisjoint(map(int,result["hits"]))
+    assert set(labels).isdisjoint(map(int,result))
     assert set(labels) <= {e["step"] for e in events if e["status"]=="survived"}
-    table = ["# 线性实验的 91 条保留候选","",
-        "轮次对应 linear1906.json.gz。下表按原运行的显示精度列式。附录中的证明针对整理后的精确关系。补充检验对原浮点系数计算，图的边表及违反量见 [linear_witnesses.json](linear_witnesses.json)。待研究仅表示本文尚未给出判定。",
+    table = ["# 线性实验的 63 条保留候选","",
+        "以原始决策和完整系数复核 95 条公式。扩展留出集含 24,129 条记录，[32 条未通过的公式及反例](linear_holdout_failures.json)另列。下表保留程序显示精度，证明状态以[报告](../main.pdf)附录 A、B 的整理式为准。待证明仅表示本项目尚未判定。",
         "","|轮次|来源|显示式|取等数 D / V / T|事后分析|","|---:|---|---|---|---|"]
     for row in events:
         if row["status"]!="survived":
             continue
         step,o = row["step"],row["outcome"]
-        label = "附录 "+labels[step] if step in labels else "待研究"
-        if str(step) in result["examples"]:
-            case = result["examples"][str(step)]
-            label = str(case["graph"]["n"])+" 阶反例"
+        label = "已证明（附录 A）" if step in labels else "待证明（附录 B）"
         counts=" / ".join(str(o[k]["tight"]) for k in ("discovery","validation","holdout"))
         source="规则" if row["decision"].get("origin")=="rule" else "模型"
         table.append(f"|{step}|{source}|`{o['formula']}`|{counts}|{label}|")
@@ -148,9 +104,7 @@ if __name__ == "__main__":
     run = json.loads(gzip.decompress((EVIDENCE/"linear1906.json.gz").read_bytes()))
     events = run["events"]
     assert len(events)==1906 and run["settings"]["explore"]
-    if args.replay:
-        verify(events,explore=True)
-    stats, trace = statistics(events)
+    stress_ids = json.loads((EVIDENCE/"linear_witnesses.json").read_text(encoding="utf8"))["hits"]
     candidates = {str(e["step"]): e["outcome"] for e in events if e["status"]=="survived"}
     for group in "ABCD":
         for no in PROOFS[group]:
@@ -164,7 +118,29 @@ if __name__ == "__main__":
     assert candidates["411"]["formula"]=="rho <= 0.21428206chi + 0.15799927m + 1.4611626"
     from check_afternoon import exact_small_graphs
     exact_small_graphs(linear=True)
-    result = stress(candidates)
-    save_tables(events,stats,trace,result)
+    table = datasets()[2]
+    failures = {}
+    for e in events:
+        if e["status"] not in ("survived", "holdout_failed"):
+            continue
+        previous = e["status"]
+        audit_event(e, table)
+        if e["status"] == "holdout_failed":
+            out = e["outcome"]
+            failures[str(e["step"])] = dict(original_status=previous, formula=out["formula"],
+                violations=out["holdout"]["violations"], witness=out["counterexample"])
+        else:
+            assert previous == "survived"
+    assert len(failures)==32 and sum(e["status"]=="survived" for e in events)==63
+    assert {int(k) for k,v in failures.items() if v["original_status"]=="survived"} == set(map(int,stress_ids))
+    stats, trace = statistics(events)
+    original = len(datasets(False)[2])
+    retained = stats["forms"]["survived"]
+    proved = len({i for ids in PROOFS.values() for i in ids})
+    stats["holdout"] = dict(original=original, structural=len(table)-original,
+                            records=len(table), tested=len(failures)+retained, failed=len(failures),
+                            retained=retained, proved=proved, unresolved=retained-proved)
+    save_tables(events,stats,trace,failures)
     print(stats)
-    print("Additional graph tests",result["families"],"refuted",len(result["examples"]))
+    if args.replay:
+        verify(events,explore=True)

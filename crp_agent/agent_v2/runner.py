@@ -182,7 +182,7 @@ def export(db, path, cfg, status):
         save(path/"candidates.json", dumps(winners))
         from .audit import analyze
         from .inequalities import datasets, values
-        save(path/"analysis.json", dumps(analyze(items, datasets() if winners else (), values)))
+        save(path/"analysis.json", dumps(analyze(items, datasets(cfg.get("expanded_holdout",False)) if winners else (), values)))
     else:
         save(path/"witnesses.json", dumps(winners))
     save(path/"summary.md", summary(db, cfg, status))
@@ -202,6 +202,7 @@ def run(path, cfg, hours, ack=False, *, finish=False):
             from .inequalities import ResearchPlanner as model, build as compile_graph, initial as begin
         else:
             model, compile_graph, begin = Planner, build, initial
+        cfg.setdefault("expanded_holdout", True)
         planner = model(db, cfg, path, deadline)
         if ack:
             with db:
@@ -305,6 +306,7 @@ def main(argv=None):
     if args.cmd=="finish":
         with lock(path):
             cfg = json.loads(settings.read_text(encoding="utf8"))
+            cfg.setdefault("expanded_holdout", False)
             if cfg["tasks"] != ["inequalities"]:
                 p.error("仅支持不等式任务")
             return run(path, cfg, 1, finish=True)
@@ -317,17 +319,18 @@ def main(argv=None):
         return 0
     if args.cmd=="verify":
         cfg = json.loads(settings.read_text(encoding="utf8"))
+        cfg.setdefault("expanded_holdout", False)
         if cfg["tasks"]==["inequalities"]:
             from .inequalities import verify
             items = [json.loads(line) for line in (path/"trace.jsonl").read_text(encoding="utf8").splitlines()]
             with closing(sqlite3.connect(path/"ledger.sqlite")) as db:
                 if items != events(db):
                     raise SystemExit("导出轨迹与 SQLite 记录不一致，请检查是否仍在写入或文件被占用")
-            verify(items, explore=cfg.get("explore",False), quadratic=cfg.get("quadratic",False))
+            verify(items, expanded=cfg.get("expanded_holdout",False), explore=cfg.get("explore",False), quadratic=cfg.get("quadratic",False))
             if (path/"analysis.json").exists():
                 from .audit import analyze
                 from .inequalities import datasets, values
-                if analyze(items, datasets(), values) != json.loads((path/"analysis.json").read_text(encoding="utf8")):
+                if analyze(items, datasets(cfg.get("expanded_holdout",False)), values) != json.loads((path/"analysis.json").read_text(encoding="utf8")):
                     raise SystemExit("分析摘要与事件记录不符")
             return 0
         count = 0
@@ -373,10 +376,12 @@ def main(argv=None):
             if args.tasks == ["inequalities"]:
                 cfg["guided"] = args.cmd == "run"
                 cfg["explore"] = explore
+                cfg["expanded_holdout"] = True
                 if quadratic:
                     cfg["quadratic"] = True
         else:
             cfg = json.loads(settings.read_text(encoding="utf8"))
+            cfg.setdefault("expanded_holdout", False)
             cfg["calls"] = args.calls or cfg["calls"]
             cfg["tokens"] = args.tokens or cfg["tokens"]
             (path/"STOP").unlink(missing_ok=True)

@@ -76,10 +76,10 @@ if __name__ == "__main__":
         if len(run["events"]) != run["settings"]["limit"]:
             raise ValueError("已发布的记录轮数与实验设置不符")
         print(path.stem, run["settings"]["model"])
-        verify(run["events"])
+        verify(run["events"], expanded=False)
         if "contexts" in run:
             check_contexts(run)
-            if analyze(run["events"],datasets(),values)!=run["analysis"]:
+            if analyze(run["events"],datasets(False),values)!=run["analysis"]:
                 raise ValueError("证据分析与复算不符")
             print("跨轮记忆、修正和整数复核一致")
         if path.stem == "inequality_live02":

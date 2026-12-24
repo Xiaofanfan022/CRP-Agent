@@ -51,15 +51,16 @@
 \draw[sea,line width=1.8bp] (v0)--(v1)--(v2)--(v3)--(v4)--cycle;
 \foreach \i in {0,...,4}{\filldraw[draw=white,fill=sea,line width=1bp] (v\i) circle[radius=9.5];}
 \end{scope}
-\txt{170}{137}{ink}{\fs{12.1}\bfseries All, orders 1--8}
-\txt{170}{192}{ink}{\fs{12.1}\bfseries Sample, 9--12}
+\txt{170}{124}{ink}{\fs{12.1}\bfseries All, orders 1--8}
+\txt{170}{171}{ink}{\fs{12.1}\bfseries Sample, 9--12}
+\txt{170}{218}{ink}{\fs{12.1}\bfseries Construct, 9--24}
 \draw[data] (402,165)--(505,165);
-\cen{453}{132}{sea}{\fs{10.4}Deduplicate}
+\cen{453}{132}{sea}{\fs{10.4}Collect}
 \cen{709}{133}{ink}{\fs{14.3}\bfseries Compute 9 invariants}
 \cen{709}{191}{ink}{\fs{15.5}$(n,m,\Delta,\delta,\alpha,\omega,\chi,\nu,\rho)$}
 \draw[data] (905,165)--(1059,165);
-\cen{982}{132}{sea}{\fs{10.9}Split by order}
-\foreach \yy/\code/\namex/\range/\quantity in {112/D/Discovery/{1--8}/{13,598},165/V/Validation/{9--11}/{10,279},218/T/Holdout/{12}/{3,933}}{
+\cen{982}{132}{sea}{\fs{10.9}Assign roles}
+\foreach \yy/\code/\namex/\range/\quantity in {112/D/Discovery/{1--8}/{13,598},165/V/Validation/{9--11}/{10,279},218/T/Holdout/{9--24}/{24,129}}{
  \tagset{1112}{\yy}{\code}
  \txt{1145}{\yy}{ink}{\fs{12.4}\bfseries \namex}
  \cen{1362}{\yy}{muted}{\fs{12.7}\range}

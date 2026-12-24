@@ -32,3 +32,7 @@ Each command below is a separate operation. Use the same run name. A stop reques
 Time limits apply per invocation. Request and token budgets are cumulative. The token limit uses a conservative reservation before each call and is a soft limit. If a request was interrupted, check provider usage before considering `--ack-uncertain`. Resending the request may incur a second charge.
 
 Reaching the step limit or exhausting the form space triggers final evaluation. A finalized run cannot resume. Keep the complete directory under `crp_agent/runs/v2/` private. SQLite files, request payloads, raw responses and traces are local working data. Only reviewed evidence is distributed in [report/evidence](../../report/evidence/).
+
+## Holdout versions
+
+New runs evaluate 3,933 sampled graphs and 20,196 structural records together during finalization. Archived runs without the expanded holdout flag keep the original 3,933-record check. To review the full linear experiment with the expanded table, run `python report/linear_review.py --replay` from the repository root. This leaves the archived decisions intact.

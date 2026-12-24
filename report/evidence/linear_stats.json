@@ -5,14 +5,14 @@
       "forms": 597,
       "tested": 60,
       "pending": 12,
-      "survived": 12
+      "survived": 10
     },
     "rule": {
       "rounds": 1033,
       "forms": 9771,
       "tested": 396,
       "pending": 83,
-      "survived": 79
+      "survived": 53
     }
   },
   "forms": {
@@ -20,8 +20,8 @@
     "refuted": 361,
     "degenerate": 3869,
     "equivalent": 5971,
-    "survived": 91,
-    "holdout_failed": 4
+    "survived": 63,
+    "holdout_failed": 32
   },
   "repair_cases": {
     "refuted_cleared": 5,
@@ -56,9 +56,19 @@
   },
   "cross_target": 253,
   "integer_checks": {
-    "spectral": 40,
-    "checked": 44,
-    "no_simple_fraction": 7
+    "spectral": 20,
+    "checked": 39,
+    "no_simple_fraction": 4
   },
-  "tokens": 1739266
+  "tokens": 1739266,
+  "holdout": {
+    "original": 3933,
+    "structural": 20196,
+    "records": 24129,
+    "tested": 95,
+    "failed": 32,
+    "retained": 63,
+    "proved": 32,
+    "unresolved": 31
+  }
 }

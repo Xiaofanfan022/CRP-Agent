@@ -31,28 +31,56 @@ memory 中 pending_examples 已通过构造与验证样本，尚未最终复核�
 
 
 @lru_cache(maxsize=1)
-def datasets():
+def base_tables():
     data = pd.read_csv(DATA_DIR / "dataset_all.csv", keep_default_na=False)
     return tuple(data[mask].reset_index(drop=True) for mask in
                  (data.n <= 8, data.n.between(9, 11), data.n == 12))
+
+
+@lru_cache(maxsize=2)
+def datasets(expanded=True):
+    """Final audit only. Archived tasks without a version use the original table."""
+    D,V,T = base_tables()
+    if not expanded:
+        return D,V,T
+    structural = pd.read_csv(DATA_DIR / "holdout_structural.csv.gz", keep_default_na=False,
+                             float_precision="round_trip")
+    if len(structural) != 20196 or not structural.n.between(9,24).all():
+        raise ValueError("结构留出表不完整")
+    return D,V,pd.concat([T,structural], ignore_index=True)
+
+
+def audit_event(event, table):
+    """Classify a pending formula, or replay a previous final decision in memory."""
+    out = event["outcome"]
+    if out["kind"] not in ("pending","survived","holdout_failed"):
+        raise ValueError("仅复核进入留出阶段的公式")
+    stats = check_table(out["eq"],table,"holdout")
+    out["holdout"] = stats
+    out.pop("counterexample",None)
+    if "counterexample" in stats:
+        out.update(kind="holdout_failed",counterexample=stats["counterexample"])
+    else:
+        out["kind"]="survived"
+    event["status"]=out["kind"]
 
 
 @lru_cache(maxsize=1)
 def product_discovery():
     # Only the discovery table is extended for the LP. Compute held-out
     # products on demand at finalization, never for generating a proposal.
-    df = datasets()[0]
+    df = base_tables()[0]
     return df.assign(**{k: exploration.feature(df, k) for k in exploration.PRODUCTS})
 
 
 @lru_cache(maxsize=1)
 def correlations():
-    return datasets()[0][INVARIANTS].corr(method="spearman")
+    return base_tables()[0][INVARIANTS].corr(method="spearman")
 
 
 @lru_cache(maxsize=1)
 def discovery():
-    df = datasets()[0]
+    df = base_tables()[0]
     corr = correlations()
     pairs = sorted(((a,b,round(float(corr.loc[a,b]),3)) for i,a in enumerate(INVARIANTS)
                     for b in INVARIANTS[i+1:]), key=lambda x:-abs(x[2]))
@@ -258,7 +286,7 @@ def initial(tasks,limit):
                 decision={},result={},stalled=0)
 
 def build(planner,record,saver,*,audit=True):
-    D,V,_ = datasets()
+    D,V,_ = base_tables()
     explore = getattr(planner, "cfg", {}).get("explore", False)
     quadratic = getattr(planner, "cfg", {}).get("quadratic", False)
     if quadratic:
@@ -370,13 +398,7 @@ def build(planner,record,saver,*,audit=True):
             out = event["outcome"]
             if out["kind"] != "pending":
                 continue
-            stats = check_table(out["eq"],datasets()[2],"holdout")
-            out["holdout"]=stats
-            if "counterexample" in stats:
-                out.update(kind="holdout_failed",counterexample=stats["counterexample"])
-            else:
-                out["kind"]="survived"
-            event["status"]=out["kind"]
+            audit_event(event, datasets(planner.cfg.get("expanded_holdout", True))[2])
             updates.append((json.dumps(event,ensure_ascii=False),event["step"]))
         # Atomic audit: a crash cannot expose a mixture of pending and final events.
         with planner.db:
@@ -449,7 +471,7 @@ def report(items,cfg,status,usage):
     return "\n".join(lines)
 
 
-def verify(items, *, explore=False, quadratic=False):
+def verify(items, *, explore=False, quadratic=False, expanded=True):
     """Replay the recorded decisions without network access or paid calls."""
     import json
     import sqlite3
@@ -476,7 +498,7 @@ def verify(items, *, explore=False, quadratic=False):
     with closing(sqlite3.connect(":memory:")) as db:
         db.execute("CREATE TABLE events(step INTEGER PRIMARY KEY, data TEXT)")
         planner=Replay()
-        planner.cfg={"explore":explore,"quadratic":quadratic}
+        planner.cfg={"expanded_holdout":expanded,"explore":explore,"quadratic":quadratic}
         planner.db=db
 
         def record(event):

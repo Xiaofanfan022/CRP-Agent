@@ -83,7 +83,7 @@ def exact_small_graphs(*, linear=False):
 
 def check_afternoon(events):
     require([e["step"] for e in events] == list(range(1, 65)), "64-step trace")
-    verify(events)
+    verify(events, expanded=False)
     stats = Counter((e["decision"].get("origin", "model"), e["status"]) for e in events)
     labels = ("duplicate", "equivalent", "degenerate", "dominated", "refuted", "survived")
     for origin, expected in (("model", [18,16,4,2,8,4]), ("rule", [0,3,5,2,2,0])):

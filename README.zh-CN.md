@@ -1,6 +1,6 @@
 ![CRP-Agent 图不变量不等式的发现与检验](assets/cover.png)
 
-[English](README.md) · **简体中文**　|　[课程报告 PDF](report/main.pdf) · [候选索引](report/evidence/linear_candidates.md) · [实验复核说明](report/README.md)
+[English](README.md) · **简体中文**　|　[课程报告 PDF](report/main.pdf) · [运行与迭代记录](report/iterations.pdf) · [期末汇报 PPT](report/CRP-Agent-final.pptx) · [候选索引](report/evidence/linear_candidates.md) · [实验复核说明](report/README.md)
 
 # CRP-Agent
 
@@ -19,7 +19,7 @@ $$m \leq -2\alpha + 3\nu + 19$$
 | $K_{1,8}$ | 8 | 6 | 10.86 |
 | $K_{2,8}$ | 16 | 9 | 15.71 |
 
-这两轮解释了程序为何既要复查原反例，也要继续构造新图。[报告图 3](report/main.pdf#page=15) 给出了精确数值。
+这两轮解释了程序为何既要复查原反例，也要继续构造新图。[运行记录第 2 页](report/iterations.pdf#page=2) 给出了精确数值。
 
 ## 工作流程
 
@@ -29,21 +29,20 @@ $$m \leq -2\alpha + 3\nu + 19$$
 2. **拟合**　[线性规划工具](crp_agent/core/forms.py)最小化平均松弛量。程序筛除重复形式、数值等价关系和在发现集上受基本界支配的公式。
 3. **检验**　[图论工具](crp_agent/core/invariants.py)计算不变量。检验节点依次使用历史反例、主动构造图和验证集寻找违反情形。
 4. **记录**　[LangGraph 工作流](crp_agent/agent_v2/inequalities.py)保存决策并更新记忆。连续两轮未得到可送检的新公式时，[探索模块](crp_agent/agent_v2/exploration.py)分批尝试覆盖较少的形式。
-5. **复核**　探索结束后，程序在 3,933 张留出的 12 阶图上集中检验待定候选。
+5. **复核**　探索结束后，程序在 24,129 条记录（3,933 张 12 阶抽样图和 20,196 张 9 至 24 阶构造图）上集中检验待定候选。
 
 ## 线性实验
 
-DeepSeek-V4.1-Flash 完成 873 次决策，本地规则执行 1,033 个批次。智能体在 **1,906 轮中遍历了 10,368 种带符号的线性形式**。456 条公式进入检验，其中 361 条在探索阶段被推翻，332 条由历史反例直接推翻。留出复核又推翻了 4 条。
+DeepSeek-V4.1-Flash 完成 873 次决策，本地规则执行 1,033 个批次。智能体在 **1,906 轮中遍历了 10,368 种带符号的线性形式**。456 条公式进入检验，其中 361 条在探索阶段被推翻，332 条由历史反例直接推翻。构造图族在首次运行后选定。用扩展留出集重新检验全部 95 条待定公式，共排除 32 条（原有 4 条、新增 28 条），最终保留 **63 条**。本次复核不属于独立盲测。
 
-| 对余下 91 条候选的后续分析 | 条数 |
+| 63 条候选的证明状态 | 条数 |
 | --- | ---: |
-| 在 20,196 张补充构造图上发现反例 | 28 |
 | 整理为精确关系后获得证明 | 32 |
 | 本项目尚未判定 | 31 |
 
-附录中的证明均在运行结束后完成。部分结论相互蕴含，部分为已有数学关系。**目前尚未确认发现新的图不等式。** 本表仅统计线性实验，未计入可选的二次项实验。
+附录按运行结束后核定的证明状态列出不等式。部分结论相互蕴含，部分为已有数学关系。**目前尚未确认发现新的图不等式。** 本表仅统计线性实验，未计入可选的二次项实验。
 
-[逐轮决策与事件](report/evidence/linear1906.json.gz) · [探索进度](report/evidence/linear_progress.csv) · [补充反例](report/evidence/linear_witnesses.json) · [统计结果](report/evidence/linear_stats.json)
+[逐轮决策与事件](report/evidence/linear1906.json.gz) · [探索进度](report/evidence/linear_progress.csv) · [留出反例](report/evidence/linear_holdout_failures.json) · [统计结果](report/evidence/linear_stats.json)
 
 ## 离线运行
 
@@ -60,7 +59,7 @@ python crp2.py verify first_demo
 | 命令 | 用途 |
 | --- | --- |
 | `python crp2.py test` | 执行单元测试与集成测试 |
-| `python report/linear_review.py` | 重建统计表，检验补充图族，复核附录 E 的有限计算 |
+| `python report/linear_review.py` | 重建统计表，复核扩展留出集与第 411 轮的有限计算 |
 | `python report/linear_review.py --replay` | 额外按历史决策重新执行全部 1,906 轮，耗时较长 |
 | `python report/replay.py --check-data` | 从边表复算 27,810 张图的九项不变量，重放早期开发实验 |
 
@@ -68,6 +67,150 @@ python crp2.py verify first_demo
 
 ## 项目资料
 
-- [课程报告](report/main.pdf)与 [XeLaTeX 源码](report/main.tex)涵盖研究问题、智能体、实验分析与数学证明。
+- [课程报告](report/main.pdf)与 [XeLaTeX 源码](report/main.tex)涵盖研究问题、智能体、实验分析与候选分类。
 - [数据集](crp_agent/data/dataset_all.csv)与[构建程序](crp_agent/build_dataset.py)包含 1 至 8 阶非同构图及 9 至 12 阶抽样图。
+- [结构留出表](crp_agent/data/holdout_structural.csv.gz)与[生成器](crp_agent/agent_v2/holdout.py)包含仅在最终复核时读取的 20,196 条记录。
 - [中期报告](report/midterm.pdf)与[中期智能体](crp_agent/agent/)保留了早期实现。
+
+## 项目文件结构
+
+[课程报告](report/main.pdf)介绍智能体设计，[运行与迭代记录](report/iterations.pdf)追踪决策、失败与修正。[期末汇报 PPT](report/CRP-Agent-final.pptx)保留课堂汇报时的分步统计，首次复核通过 91 条，随后排除 28 条。两份 PDF 采用扩展留出集统一复核，最终保留的 63 条相同。
+
+<details>
+<summary>展开完整文件树与重要文件说明</summary>
+
+~~~text
+CRP-Agent/
+├── assets/  # 项目封面
+│   ├── cover.png
+│   └── cover.svg
+├── crp_agent/  # 智能体、图数据与实验
+│   ├── agent/  # 中期智能体
+│   │   ├── __init__.py
+│   │   ├── __main__.py
+│   │   ├── llm.py
+│   │   ├── loop.py
+│   │   ├── mock.py
+│   │   ├── prompts.py
+│   │   └── trace.py
+│   ├── agent_v2/  # 期末版 LangGraph 实现
+│   │   ├── __init__.py
+│   │   ├── audit.py  # 修正分析与整数式核验
+│   │   ├── exploration.py  # 形式目录与批量提议
+│   │   ├── graph.py
+│   │   ├── holdout.py  # 构建结构留出表
+│   │   ├── inequalities.py  # 状态、五个节点、条件边及重放
+│   │   ├── math_tools.py
+│   │   ├── memory.py  # 历史检索与记忆摘要
+│   │   ├── planner.py  # 模型请求与决策处理
+│   │   ├── README.md
+│   │   ├── requirements.txt
+│   │   ├── runner.py  # 预算、检查点与导出
+│   │   └── test_agent.py  # 单元测试与集成测试
+│   ├── core/  # 图论与优化工具
+│   │   ├── __init__.py
+│   │   ├── counterexample.py
+│   │   ├── features.py
+│   │   ├── forms.py  # 线性规划拟合系数
+│   │   ├── graphgen.py
+│   │   ├── informativeness.py
+│   │   ├── invariants.py  # 计算九项图不变量
+│   │   ├── split.py
+│   │   └── stats.py
+│   ├── data/
+│   │   ├── dataset_all.csv  # 原始图表，共 27,810 条
+│   │   ├── dataset_exhaustive.csv
+│   │   ├── dataset_meta.json
+│   │   ├── dataset_sampled.csv
+│   │   └── holdout_structural.csv.gz  # 20,196 条结构复核记录
+│   ├── figures/  # 中期实验图
+│   │   ├── fig01_invariant_dist.png
+│   │   ├── fig02_reed_scatter.png
+│   │   ├── fig03_corr_heatmap.png
+│   │   ├── fig04_equality_ratio.png
+│   │   ├── fig05_sample_graphs.png
+│   │   ├── fig06_lp_recovery.png
+│   │   ├── fig07_refute_curve.png
+│   │   ├── fig08_pvalue_hist.png
+│   │   ├── fig09_boundary.png
+│   │   ├── fig10_funnel.png
+│   │   ├── fig11_agent_funnel.png
+│   │   ├── fig12_ablation.png
+│   │   ├── fig13_trace_timeline.png
+│   │   └── fig14_injection.png
+│   ├── viz/  # 绘图代码
+│   │   ├── __init__.py
+│   │   ├── stage1_plots.py
+│   │   ├── stage2_plots.py
+│   │   ├── stage3_plots.py
+│   │   └── style.py
+│   ├── __init__.py
+│   ├── ablation.py
+│   ├── analyze_longrun.py
+│   ├── build_dataset.py  # 构建原始数据集
+│   ├── ceiling.py
+│   ├── config.py
+│   ├── fdr_check.py
+│   ├── injection.py
+│   ├── longrun.py
+│   ├── README.md
+│   ├── run_baseline.py
+│   └── validate_dataset.py
+├── report/  # 提交材料、源码与实验证据
+│   ├── evidence/
+│   │   ├── afternoon64.json
+│   │   ├── inequality_live01.json
+│   │   ├── inequality_live02.json
+│   │   ├── inequality_live03.json
+│   │   ├── inequality_live04.json
+│   │   ├── linear1906.json.gz  # 原始决策与工具观测
+│   │   ├── linear_candidates.md  # 最终保留的 63 条公式
+│   │   ├── linear_holdout_failures.json  # 32 条排除记录及反例
+│   │   ├── linear_progress.csv  # 逐轮累计进度
+│   │   ├── linear_stats.json  # 分类统计
+│   │   └── linear_witnesses.json  # 历史补充检验的 28 组反例
+│   ├── figures/  # 架构图与进度曲线
+│   │   ├── crp_architecture.pdf
+│   │   ├── crp_architecture.png
+│   │   ├── crp_architecture.svg
+│   │   ├── crp_architecture.tex
+│   │   ├── crp_architecture_en.pdf
+│   │   ├── crp_architecture_en.png
+│   │   ├── crp_architecture_en.svg
+│   │   ├── crp_architecture_en.tex
+│   │   └── linear_curves.tex
+│   ├── sections/  # 中期报告章节
+│   │   ├── 01-problem.tex
+│   │   ├── 02-background.tex
+│   │   ├── 03-method.tex
+│   │   ├── 04-results.tex
+│   │   ├── 05-evaluation.tex
+│   │   ├── 06-progress.tex
+│   │   └── references.tex
+│   ├── build.ps1
+│   ├── check_afternoon.py
+│   ├── CRP-Agent-final.pptx  # 期末汇报
+│   ├── iterations.pdf  # 运行与迭代结果
+│   ├── iterations.tex
+│   ├── linear_appendices.tex  # 两份 PDF 共用的候选清单
+│   ├── linear_results.tex  # 运行结果分析与总结
+│   ├── linear_review.py  # 重建统计并重放线性实验
+│   ├── main.pdf  # 课程报告
+│   ├── main.tex
+│   ├── midterm.pdf
+│   ├── midterm.tex
+│   ├── progress_chart.tex
+│   ├── README.md
+│   ├── replay.py  # 重放调试实验
+│   └── target_table.tex
+├── scripts/  # 离线工作流与恢复测试
+│   ├── check_exploration.py
+│   └── check_inequality_run.py
+├── .env.example  # 接口配置模板，不含密钥
+├── .gitignore
+├── crp2.py  # 演示、运行与复核的命令行入口
+├── README.md
+└── README.zh-CN.md
+~~~
+
+</details>

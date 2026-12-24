@@ -53,15 +53,16 @@
 \draw[sea,line width=1.8bp] (v0)--(v1)--(v2)--(v3)--(v4)--cycle;
 \foreach \i in {0,...,4}{\filldraw[draw=white,fill=sea,line width=1bp] (v\i) circle[radius=9.5];}
 \end{scope}
-\txt{170}{137}{ink}{\fs{13.4}\bfseries 1--8 阶完全枚举}
-\txt{170}{192}{ink}{\fs{13.4}\bfseries 9--12 阶抽样}
+\txt{170}{124}{ink}{\fs{13.4}\bfseries 1--8 阶完全枚举}
+\txt{170}{171}{ink}{\fs{13.4}\bfseries 9--12 阶抽样}
+\txt{170}{218}{ink}{\fs{13.4}\bfseries 9--24 阶结构构造}
 \draw[data] (402,165)--(505,165);
-\cen{453}{132}{sea}{\fs{11.8}去重}
+\cen{453}{132}{sea}{\fs{11.8}汇集}
 \cen{709}{133}{ink}{\fs{14.3}\bfseries 计算九项不变量}
 \cen{709}{191}{ink}{\fs{15.5}$(n,m,\Delta,\delta,\alpha,\omega,\chi,\nu,\rho)$}
 \draw[data] (905,165)--(1059,165);
-\cen{982}{132}{sea}{\fs{11.8}按阶数划分}
-\foreach \yy/\code/\namex/\range/\quantity in {112/D/发现集/{1--8 阶}/{13,598},165/V/验证集/{9--11 阶}/{10,279},218/T/留出集/{12 阶}/{3,933}}{
+\cen{982}{132}{sea}{\fs{11.8}按用途划分}
+\foreach \yy/\code/\namex/\range/\quantity in {112/D/发现集/{1--8 阶}/{13,598},165/V/验证集/{9--11 阶}/{10,279},218/T/留出集/{9--24 阶}/{24,129}}{
  \tagset{1112}{\yy}{\code}
  \txt{1150}{\yy}{ink}{\fs{13.4}\bfseries \namex}
  \cen{1331}{\yy}{muted}{\fs{12.7}\range}
@@ -83,7 +84,7 @@
 \txt{52}{513}{ink}{停滞时批量探索未试形式}
 \tagset{620}{466}{D}
 \txt{658}{466}{ink}{两阶段线性规划}
-\txt{604}{513}{ink}{去重、退化与支配判定}
+\txt{604}{513}{ink}{汇集、退化与支配判定}
 \txt{1156}{466}{ink}{复用反例，再检验构造图}
 \tagset{1172}{513}{V}
 \txt{1210}{513}{ink}{验证集检验与反例复算}
