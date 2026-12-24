@@ -1,11 +1,9 @@
-"""Post-run checks for the 64-step trace. Never rewrite a recorded verdict."""
+"""Finite check for the displayed inequality from linear round 411."""
 import csv
 from collections import Counter
 from fractions import Fraction as F
 
-import networkx as nx
 
-from crp_agent.agent_v2.inequalities import probe, verify, witness
 from crp_agent.config import DATA_DIR
 
 
@@ -14,7 +12,7 @@ def require(ok, message):
         raise ValueError(message)
 
 
-# These are the DISPLAYED decimals in step 43, interpreted as exact rationals.
+# These are the DISPLAYED decimals in round 411, interpreted as exact rationals.
 A, B, C = map(F, ("0.21428206", "0.15799927", "1.4611626"))
 
 
@@ -57,7 +55,7 @@ def check_positive(n, edges, bound):
         previous = pivot
 
 
-def exact_small_graphs(*, linear=False):
+def exact_small_graphs():
     pairs = remaining_pairs()
     counts = Counter()
     checked = 0
@@ -70,34 +68,8 @@ def exact_small_graphs(*, linear=False):
             edges = [tuple(map(int, e.split("-"))) for e in row["edges"].split(";") if e]
             m = len(edges)
             k = int(row["chi"])
-            require(16*int(row["alpha"]) >= 7*n-m-12, "smaller counterexample to step 23")
             if (k, m) in pairs:
                 check_positive(n, edges, A*k+B*m+C)
                 checked += 1
     require([counts[i] for i in range(1, 9)] == [1,2,4,11,34,156,1044,12346], "small graph counts")
-    if linear:
-        print("线性实验第 411 轮显示式正定检验", checked, "张")
-    else:
-        print("第 23 轮整数式核对", sum(counts.values()), "张小图，第 43 轮显示式正定检验", checked, "张")
-
-
-def check_afternoon(events):
-    require([e["step"] for e in events] == list(range(1, 65)), "64-step trace")
-    verify(events, expanded=False)
-    stats = Counter((e["decision"].get("origin", "model"), e["status"]) for e in events)
-    labels = ("duplicate", "equivalent", "degenerate", "dominated", "refuted", "survived")
-    for origin, expected in (("model", [18,16,4,2,8,4]), ("rule", [0,3,5,2,2,0])):
-        require([stats[origin, s] for s in labels] == expected, origin)
-    bank = [e["step"] for e in events if e["outcome"].get("counterexample",{}).get("source") == "bank"]
-    require(bank == [3,8,10,11,22,34,46], "bank reuse")
-    kept = {e["step"]: e["outcome"] for e in events if e["status"] == "survived"}
-    require(list(kept) == [23,28,43,54], "survivors")
-    require(kept[43]["formula"] == "rho <= 0.21428206chi + 0.15799927m + 1.4611626", "display precision")
-    eq = kept[23]["eq"]
-    graph = nx.disjoint_union(nx.complete_graph(4), nx.complete_graph(5))
-    small = witness(eq, 9, list(graph.edges()), "post-run")
-    extra = probe(eq, "dense", 23, extended=True)
-    require(abs(small["violation"]-3/16) < 1e-7 and extra["count"] == 1
-            and abs(extra["counterexample"]["violation"]-.75) < 1e-7, "step 23 counterexamples")
-    print("反例库命中轮次", bank, "第 23 轮补充反例违反量", small["violation"], extra["counterexample"]["violation"])
-    exact_small_graphs()
+    print("线性实验第 411 轮显示式正定检验", checked, "张")

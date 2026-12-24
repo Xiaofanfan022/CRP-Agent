@@ -116,8 +116,8 @@ if __name__ == "__main__":
             simple = dict(eq,coef={k:rational(v) for k,v in eq["coef"].items()}, b=rational(eq["b"]))
             assert all(values(simple,table)[2].max() <= EPS for table in datasets())
     assert candidates["411"]["formula"]=="rho <= 0.21428206chi + 0.15799927m + 1.4611626"
-    from check_afternoon import exact_small_graphs
-    exact_small_graphs(linear=True)
+    from check_411 import exact_small_graphs
+    exact_small_graphs()
     table = datasets()[2]
     failures = {}
     for e in events:

@@ -1,5 +1,6 @@
 """Offline adversarial test. Recycle old decisions to force repeated proposals."""
 from collections import Counter
+import gzip
 import json
 import os
 from pathlib import Path
@@ -16,10 +17,12 @@ STEPS = 150
 
 def worker(path, cap, source):
     from crp_agent.agent_v2.runner import run
-    text = source.read_text(encoding="utf8")
+    text = (gzip.decompress(source.read_bytes()).decode("utf8") if source.suffix == ".gz"
+            else source.read_text(encoding="utf8"))
     rows = ([json.loads(r) for r in text.splitlines()] if source.suffix==".jsonl"
             else json.loads(text)["events"])
     decisions = [e["decision"] for e in rows if e["decision"].get("origin")!="rule"]
+    decisions = decisions[:10]  # Cycle a short sequence to exercise duplicate handling.
     offset = 0 if cap==25 else 25
     def fixture(*args,**kwargs):
         nonlocal offset
@@ -49,7 +52,7 @@ if __name__=="__main__":
         worker(Path(sys.argv[1]),int(sys.argv[2]),Path(sys.argv[3]))
     else:
         from crp_agent.agent_v2.inequalities import verify, form_for
-        source = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/"report/evidence/inequality_live04.json"
+        source = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/"report/evidence/linear1906.json.gz"
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)
             for cap in (25, STEPS):
